@@ -1,0 +1,3227 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NETprofit — מערכת פיננסית לעסקים</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --font:         'Rubik', sans-serif;
+      --ease:         cubic-bezier(.4,0,.2,1);
+      /* Light theme */
+      --bg-page:      #f0f4ff;
+      --bg-card:      #ffffff;
+      --bg-sidebar:   #0f1f4e;
+      --text:         #0f1f4e;
+      --text-on-dark: #ffffff;
+      --muted:        rgba(15,31,78,.68);
+      --dim:          rgba(15,31,78,.45);
+      /* Gold */
+      --gold:         #b8922d;
+      --gold-light:   #c9a84c;
+      --gold-dim:     rgba(184,146,45,.1);
+      --gold-border:  rgba(184,146,45,.35);
+      /* Accents */
+      --accent:       #1e40af;
+      --glass:        rgba(255,255,255,.85);
+      --glass-hover:  rgba(255,255,255,1);
+      --border:       rgba(15,31,78,.1);
+      --border-hover: rgba(15,31,78,.22);
+      --green:        #16a34a;
+      --red:          #dc2626;
+      --sidebar-w:    220px;
+    }
+
+    html { font-family: var(--font); color: var(--text); height: 100%; font-size: 15px; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #dce8ff 0%, #eaf0ff 40%, #f0f4ff 100%);
+    }
+
+    /* ─── SCREENS ─── */
+    .screen { display: none; min-height: 100vh; }
+    .screen.active { display: block; }
+    #screen-landing.active { display: block; overflow-y: auto; }
+
+    /* Wizard screens centered */
+    #screen-step1.active,
+    #screen-step2.active,
+    #screen-step3.active {
+      display: flex; justify-content: center; align-items: flex-start;
+    }
+
+    /* ─── AUTH ─── */
+    #screen-auth {
+      display: none; align-items: center; justify-content: center;
+      min-height: 100vh;
+    }
+    #screen-auth.active { display: flex; }
+
+    .auth-box {
+      width: 100%; max-width: 420px;
+      padding: 2rem 1.5rem;
+      display: flex; flex-direction: column; align-items: center;
+    }
+
+    .brand-title {
+      font-size: 2.8rem; font-weight: 700; letter-spacing: -.05em;
+      margin-bottom: .5rem; line-height: 1;
+      background: linear-gradient(90deg, #60a5fa, #a78bfa, #e8c97a, #60a5fa);
+      background-size: 300% 100%;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 4s linear infinite;
+    }
+    @keyframes shimmer { to { background-position: -300% 0; } }
+
+    .brand-tagline {
+      font-size: .85rem; color: var(--muted);
+      margin-bottom: 2.5rem; text-align: center;
+    }
+
+    .auth-card {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      padding: 2rem;
+      box-shadow: 0 8px 40px rgba(15,31,78,.12);
+    }
+
+    .auth-tabs {
+      display: flex; background: rgba(15,31,78,.07);
+      border-radius: .65rem; padding: .25rem;
+      margin-bottom: 1.75rem; gap: .25rem;
+    }
+    .auth-tab {
+      flex: 1; padding: .58rem; border-radius: .45rem; border: none;
+      background: transparent; color: var(--muted);
+      font-family: var(--font); font-size: .88rem; font-weight: 500;
+      cursor: pointer; transition: all .2s var(--ease);
+    }
+    .auth-tab.active { background: var(--gold); color: #fff; font-weight: 600; }
+
+    /* ─── WIZARD SCREENS ─── */
+    .wizard-wrap {
+      max-width: 560px; margin: 0 auto;
+      padding: 2.5rem 1.5rem 3rem;
+    }
+
+    .steps { display: flex; align-items: center; justify-content: center; margin-bottom: 1.75rem; }
+    .step-dot {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .8rem; font-weight: 600;
+      border: 2px solid var(--border); color: var(--dim);
+      transition: all .3s var(--ease); position: relative; z-index: 1;
+    }
+    .step-dot.active { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
+    .step-dot.done   { border-color: var(--green); background: rgba(74,222,128,.15); color: var(--green); }
+    .step-line { width: 52px; height: 2px; background: var(--border); }
+    .step-title { font-size: 1.4rem; font-weight: 700; letter-spacing: -.03em; margin-bottom: .4rem; text-align: center; }
+    .step-sub   { font-size: .83rem; color: var(--muted); margin-bottom: 2rem; text-align: center; }
+
+    /* ─── FORM FIELDS ─── */
+    .field { margin-bottom: 1.1rem; }
+    .field label { display: block; font-size: .76rem; font-weight: 500; color: var(--muted); margin-bottom: .4rem; letter-spacing: .03em; }
+    .field input, .field select {
+      width: 100%; background: #f5f7ff;
+      border: 1px solid var(--border); border-radius: .65rem;
+      padding: .72rem 1rem; color: var(--text);
+      font-family: var(--font); font-size: .93rem;
+      outline: none; transition: border-color .15s var(--ease); direction: rtl;
+    }
+    .field input:focus, .field select:focus { border-color: var(--gold-border); background: #fff; }
+    .field input::placeholder { color: var(--dim); }
+    .field select option { background: #fff; color: var(--text); }
+
+    /* ─── BUTTONS ─── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: .5rem; padding: .72rem 1.5rem; border-radius: 99px; border: none;
+      font-family: var(--font); font-size: .93rem; font-weight: 600;
+      cursor: pointer; transition: all .2s var(--ease);
+    }
+    .btn--gold {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+      color: #fff; box-shadow: 0 4px 16px rgba(184,146,45,.28);
+    }
+    .btn--gold:hover { opacity: .92; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(184,146,45,.4); }
+    .btn--outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn--outline:hover { border-color: var(--border-hover); background: rgba(15,31,78,.04); }
+    .btn--full { width: 100%; }
+    .btn--sm { padding: .38rem .9rem; font-size: .8rem; }
+    .btn--danger {
+      background: transparent; border: 1px solid rgba(220,38,38,.2);
+      color: var(--red); padding: .3rem .6rem; font-size: .75rem; border-radius: .35rem;
+    }
+    .btn--danger:hover { background: rgba(220,38,38,.07); }
+
+    /* ─── MESSAGES ─── */
+    .msg { padding: .65rem 1rem; border-radius: .65rem; font-size: .82rem; margin-bottom: 1rem; display: none; }
+    .msg.show { display: block; }
+    .msg--error   { background: rgba(220,38,38,.07); color: var(--red); border: 1px solid rgba(220,38,38,.22); }
+    .msg--success { background: rgba(22,163,74,.07); color: var(--green); border: 1px solid rgba(22,163,74,.22); }
+
+    .loading {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid rgba(15,31,78,.15); border-top-color: var(--gold);
+      border-radius: 50%; animation: spin .6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── BIZ TYPE CARDS ─── */
+    .biz-types { display: grid; grid-template-columns: repeat(3,1fr); gap: .65rem; margin-bottom: 1.75rem; }
+    .biz-type-card {
+      background: var(--bg-card); border: 2px solid var(--border);
+      border-radius: 1rem; padding: 1.1rem .75rem;
+      text-align: center; cursor: pointer; transition: all .2s var(--ease);
+      box-shadow: 0 1px 4px rgba(15,31,78,.06);
+    }
+    .biz-type-card:hover   { border-color: var(--gold-border); background: var(--gold-dim); }
+    .biz-type-card.selected{ border-color: var(--gold); background: var(--gold-dim); box-shadow: 0 0 0 3px rgba(184,146,45,.15); }
+    .biz-type-icon { font-size: 1.6rem; margin-bottom: .5rem; }
+    .biz-type-name { font-size: .8rem; font-weight: 600; }
+    .biz-type-desc { font-size: .65rem; color: var(--muted); margin-top: .2rem; }
+
+    /* ─── ITEM ROWS ─── */
+    .items-list { margin-bottom: .75rem; }
+    .item-row {
+      display: grid; gap: .45rem; align-items: center;
+      margin-bottom: .45rem; background: var(--bg-card);
+      border: 1px solid var(--border); border-radius: .65rem; padding: .6rem .8rem;
+      box-shadow: 0 1px 3px rgba(15,31,78,.05);
+    }
+    .item-row--rev { grid-template-columns: 1fr 1px auto auto auto; }
+    .item-row--exp { grid-template-columns: 1fr 1px auto auto auto; }
+    .item-row input {
+      background: transparent; border: none; color: var(--text);
+      font-family: var(--font); font-size: .85rem; outline: none; width: 100%; direction: rtl;
+    }
+    .item-row input::placeholder { color: var(--dim); }
+    .item-row input[type="number"] { direction: ltr; text-align: right; }
+    .num-input { width: 90px; }
+    .qty-input { width: 52px; text-align: center; }
+    .item-divider { width: 1px; height: 20px; background: var(--border); }
+
+    .vat-toggle { display: flex; align-items: center; gap: .35rem; font-size: .7rem; color: var(--muted); cursor: pointer; white-space: nowrap; user-select: none; }
+    .toggle-sw { width: 30px; height: 17px; background: var(--border); border-radius: 99px; position: relative; transition: background .2s var(--ease); flex-shrink: 0; }
+    .toggle-sw::after { content: ''; position: absolute; width: 13px; height: 13px; background: var(--muted); border-radius: 50%; top: 2px; right: 2px; transition: all .2s var(--ease); }
+    .toggle-sw.on { background: var(--gold); }
+    .toggle-sw.on::after { right: auto; left: 2px; background: #000; }
+
+    .add-btn {
+      display: flex; align-items: center; gap: .4rem; background: transparent;
+      border: 1px dashed var(--border); border-radius: .65rem; padding: .6rem 1rem;
+      color: var(--muted); font-family: var(--font); font-size: .82rem;
+      cursor: pointer; width: 100%; transition: all .2s var(--ease); margin-bottom: 1.25rem;
+    }
+    .add-btn:hover { border-color: var(--gold-border); color: var(--gold-light); }
+
+    .goal-box { background: var(--gold-dim); border: 1px solid var(--gold-border); border-radius: 1rem; padding: 1.25rem 1.35rem; margin-bottom: 1.5rem; }
+    .goal-label { font-size: .78rem; font-weight: 500; color: var(--gold-light); margin-bottom: .6rem; }
+    .goal-row { display: flex; align-items: center; gap: .5rem; }
+    .goal-shekel { font-size: 1.4rem; font-weight: 700; color: var(--gold); }
+    .goal-row input { flex: 1; background: transparent; border: none; color: var(--text); font-family: var(--font); font-size: 1.5rem; font-weight: 700; outline: none; direction: ltr; text-align: right; }
+    .goal-row input::placeholder { color: rgba(201,168,76,.3); }
+
+    .form-actions { display: flex; gap: .65rem; justify-content: space-between; padding: 1.5rem 0 2.5rem; }
+
+    /* ════════════════════════════════
+       DASHBOARD
+    ════════════════════════════════ */
+    #screen-dash { display: none; }
+    #screen-dash.active { display: flex; height: 100vh; overflow: hidden; }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w); flex-shrink: 0;
+      background: var(--bg-sidebar);
+      border-left: 1px solid rgba(255,255,255,.08);
+      display: flex; flex-direction: column;
+      padding: 1.5rem 0; overflow-y: auto;
+    }
+    .sidebar-brand {
+      padding: 0 1.25rem 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+      margin-bottom: 1rem;
+    }
+    .sidebar-title {
+      font-size: 1.5rem; font-weight: 700; letter-spacing: -.04em;
+      background: linear-gradient(90deg, #60a5fa, #a78bfa, #e8c97a, #60a5fa);
+      background-size: 300% 100%;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; animation: shimmer 4s linear infinite;
+    }
+    .sidebar-biz { font-size: .72rem; color: rgba(255,255,255,.45); margin-top: .2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .nav-item {
+      display: flex; align-items: center; gap: .65rem;
+      padding: .7rem 1.25rem; margin: .1rem .65rem;
+      border-radius: .65rem; font-size: .88rem; font-weight: 500;
+      color: rgba(255,255,255,.72); cursor: pointer; transition: all .18s var(--ease);
+      border: 1px solid transparent;
+    }
+    .nav-item:hover  { background: rgba(255,255,255,.1); color: rgba(255,255,255,.95); }
+    .nav-item.active { background: rgba(201,168,76,.15); border-color: rgba(201,168,76,.4); color: #e8c97a; }
+    .nav-icon { font-size: 1rem; flex-shrink: 0; }
+
+    .sidebar-footer { margin-top: auto; padding: 1rem 1.25rem 0; border-top: 1px solid rgba(255,255,255,.1); }
+    .sidebar-user { font-size: .72rem; color: rgba(255,255,255,.35); margin-bottom: .65rem; word-break: break-all; }
+
+    /* Main content */
+    .dash-main { flex: 1; overflow-y: auto; padding: 2rem 2.5rem; }
+
+    .dash-header { margin-bottom: 2rem; }
+    .dash-greeting { font-size: 1.6rem; font-weight: 700; letter-spacing: -.04em; }
+    .dash-sub { font-size: .83rem; color: var(--muted); margin-top: .25rem; }
+
+    /* KPI row */
+    .kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; margin-bottom: 2rem; }
+    .kpi-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-top: 4px solid var(--border);
+      border-radius: 1rem; padding: 1.25rem 1.4rem;
+      box-shadow: 0 2px 12px rgba(15,31,78,.07);
+      transition: border-color .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease);
+    }
+    .kpi-card:hover { border-color: var(--border-hover); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(15,31,78,.1); }
+    .kpi-card--gold  { border-top-color: var(--gold); }
+    .kpi-card--green { border-top-color: var(--green); }
+    .kpi-card--red   { border-top-color: var(--red); }
+    .kpi-card--blue  { border-top-color: var(--accent); }
+    .kpi-label { font-size: .72rem; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: .5rem; }
+    .kpi-value { font-size: 1.7rem; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .kpi-note  { font-size: .72rem; color: var(--dim); margin-top: .3rem; }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex; gap: .25rem; margin-bottom: 1.75rem;
+      background: rgba(15,31,78,.06); border-radius: .75rem; padding: .3rem;
+      width: fit-content;
+    }
+    .tab-btn {
+      padding: .48rem 1.1rem; border-radius: .5rem; border: none;
+      background: transparent; color: var(--muted);
+      font-family: var(--font); font-size: .83rem; font-weight: 500;
+      cursor: pointer; transition: all .2s var(--ease); white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--bg-card); color: var(--text); border: 1px solid var(--border); box-shadow: 0 1px 4px rgba(15,31,78,.08); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Section card */
+    .section-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 1rem; padding: 1.5rem; margin-bottom: 1.25rem;
+      box-shadow: 0 1px 8px rgba(15,31,78,.06);
+    }
+    .section-label {
+      font-size: .73rem; font-weight: 600; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1rem;
+    }
+
+    /* Flow bar */
+    .flow-track {
+      height: 10px; background: rgba(15,31,78,.08);
+      border-radius: 99px; overflow: hidden; display: flex; margin-bottom: .8rem;
+    }
+    .flow-seg { height: 100%; transition: width .6s var(--ease); }
+    .flow-legend { display: flex; flex-wrap: wrap; gap: .65rem; }
+    .flow-legend-item { display: flex; align-items: center; gap: .3rem; font-size: .72rem; color: var(--muted); }
+    .flow-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Breakdown */
+    .breakdown-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: .5rem .5rem; border-radius: .35rem; margin-bottom: .15rem;
+    }
+    .breakdown-row:hover { background: rgba(15,31,78,.04); }
+    .breakdown-row--total { border-top: 1px solid var(--border); margin-top: .5rem; padding-top: .65rem; }
+    .br-label { font-size: .86rem; color: var(--muted); }
+    .br-val   { font-size: .9rem; font-weight: 600; direction: ltr; }
+    .breakdown-row--total .br-label { color: var(--text); font-weight: 600; }
+
+    /* Two-col layout inside dash */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+    .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; }
+
+    /* Smart insight card */
+    .insight-chip {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: .75rem; padding: 1rem 1.1rem;
+      box-shadow: 0 1px 6px rgba(15,31,78,.06);
+    }
+    .insight-chip-icon { font-size: 1.2rem; margin-bottom: .35rem; }
+    .insight-chip-label { font-size: .62rem; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin-bottom: .3rem; }
+    .insight-chip-value { font-size: 1.05rem; font-weight: 700; }
+    .insight-chip-note  { font-size: .66rem; color: var(--dim); margin-top: .2rem; line-height: 1.5; }
+
+    /* Tip */
+    .tip-box {
+      background: var(--gold-dim); border: 1px solid var(--gold-border);
+      border-radius: 1rem; padding: 1.1rem 1.25rem;
+      font-size: .83rem; color: var(--gold-light); line-height: 1.65;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Annual plan */
+    .annual-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;
+    }
+    .annual-stat-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; margin-bottom: 1.25rem; }
+    .annual-stat {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: .75rem; padding: 1rem;
+      box-shadow: 0 1px 6px rgba(15,31,78,.06);
+    }
+    .annual-stat-label { font-size: .62rem; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; margin-bottom: .3rem; }
+    .annual-stat-value { font-size: 1.25rem; font-weight: 700; letter-spacing: -.03em; }
+
+    /* Monthly grid */
+    .months-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: .75rem; }
+    .month-cell {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: .75rem; padding: .85rem .9rem;
+      transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+      position: relative; box-shadow: 0 1px 4px rgba(15,31,78,.05);
+    }
+    .month-cell:hover { border-color: var(--border-hover); box-shadow: 0 3px 10px rgba(15,31,78,.08); }
+    .month-cell--holiday { border-color: rgba(184,146,45,.3); background: rgba(184,146,45,.04); }
+    .month-cell--current { border-color: rgba(30,64,175,.3); background: rgba(30,64,175,.05); }
+    .month-name { font-size: .78rem; font-weight: 600; margin-bottom: .35rem; }
+    .month-hebrew { font-size: .62rem; color: var(--gold); margin-bottom: .55rem; }
+    .month-rev-bar { height: 4px; border-radius: 99px; background: rgba(15,31,78,.08); margin-bottom: .4rem; }
+    .month-rev-fill { height: 100%; border-radius: 99px; background: var(--accent); }
+    .month-target { font-size: .65rem; color: var(--dim); }
+    .month-holidays { font-size: .6rem; color: var(--gold); margin-top: .3rem; }
+    .month-badge {
+      position: absolute; top: .5rem; left: .5rem;
+      font-size: .55rem; background: rgba(251,191,36,.2);
+      color: var(--gold-light); padding: .1rem .3rem; border-radius: .2rem;
+    }
+
+    /* Simulator */
+    .sim-card { background: rgba(30,64,175,.05); border: 1px solid rgba(30,64,175,.18); border-radius: .75rem; padding: 1rem 1.1rem; margin-bottom: 1rem; box-shadow: 0 1px 4px rgba(15,31,78,.05); }
+    .sim-row { display: flex; justify-content: space-between; align-items: center; padding: .3rem 0; }
+    .sim-label { font-size: .78rem; color: var(--muted); }
+    .sim-value { font-size: .9rem; font-weight: 700; direction: ltr; }
+
+    /* VAT list */
+    .vat-item { display: flex; align-items: center; gap: .5rem; padding: .45rem 0; border-bottom: 1px solid var(--border); font-size: .8rem; color: var(--muted); }
+    .vat-item:last-child { border-bottom: none; }
+    .vat-check { color: var(--green); flex-shrink: 0; }
+    .vat-pct { font-size: .64rem; color: var(--gold-light); background: var(--gold-dim); padding: .1rem .35rem; border-radius: .25rem; margin-right: auto; white-space: nowrap; }
+
+    /* Tasks */
+    .tasks-tabs { display: flex; gap: .4rem; margin-bottom: .85rem; }
+    .tasks-tab { padding: .3rem .8rem; border-radius: .4rem; border: 1px solid var(--border); background: transparent; color: var(--muted); font-family: var(--font); font-size: .75rem; cursor: pointer; transition: all .18s var(--ease); }
+    .tasks-tab.active { background: var(--gold-dim); border-color: var(--gold-border); color: var(--gold-light); }
+    .task-item { display: flex; align-items: center; gap: .65rem; padding: .55rem .4rem; border-radius: .45rem; cursor: pointer; transition: background .15s var(--ease); }
+    .task-item:hover { background: rgba(15,31,78,.04); }
+    .task-cb { width: 17px; height: 17px; border: 2px solid var(--border); border-radius: .28rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all .18s var(--ease); }
+    .task-cb.checked { background: var(--green); border-color: var(--green); }
+    .task-text { font-size: .82rem; color: var(--muted); }
+    .task-item.done .task-text { text-decoration: line-through; color: var(--dim); }
+
+    .wa-btn {
+      display: flex; align-items: center; justify-content: center; gap: .5rem;
+      width: 100%; padding: .65rem; margin-top: .75rem;
+      background: rgba(37,211,102,.07); border: 1px solid rgba(37,211,102,.25);
+      border-radius: .65rem; color: #25d366;
+      font-family: var(--font); font-size: .83rem; font-weight: 600;
+      cursor: pointer; transition: all .2s var(--ease);
+    }
+    .wa-btn:hover { background: rgba(37,211,102,.15); }
+
+    /* Settings */
+    .settings-section { margin-bottom: 2rem; }
+    .settings-title { font-size: .88rem; font-weight: 600; margin-bottom: 1rem; color: var(--text); }
+    .settings-row { display: flex; gap: 1rem; }
+    .settings-row .field { flex: 1; }
+
+    /* ─── HEADER ACTIONS ─── */
+    .dash-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 2rem; }
+    .dash-header-left { display: flex; flex-direction: column; gap: .25rem; }
+    .dash-header-actions { display: flex; gap: .5rem; flex-shrink: 0; margin-top: .2rem; }
+
+    /* ─── FADE IN ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .kpi-card  { animation: fadeUp .35s var(--ease) both; }
+    .kpi-card:nth-child(1) { animation-delay: .04s; }
+    .kpi-card:nth-child(2) { animation-delay: .10s; }
+    .kpi-card:nth-child(3) { animation-delay: .16s; }
+    .kpi-card:nth-child(4) { animation-delay: .22s; }
+    .section-card { animation: fadeUp .4s var(--ease) both; }
+
+    .kpi-value { font-variant-numeric: tabular-nums; }
+
+    /* Insight chip spacing */
+    .insight-chip { margin-bottom: .65rem; }
+    .insight-chip:last-child { margin-bottom: 0; }
+
+    /* Sticky KPI bar */
+    .kpi-row-wrap {
+      position: sticky; top: 0; z-index: 10;
+      background: linear-gradient(to bottom, #f0f4ff 80%, transparent 100%);
+      padding-bottom: .75rem; margin-bottom: 1.25rem;
+      padding-top: .25rem;
+    }
+    .kpi-row { margin-bottom: 0; }
+
+    /* Month grid improvements */
+    .month-cell { min-height: 110px; }
+    .months-grid { gap: .65rem; }
+
+    /* Annual stat improvements */
+    .annual-stat-value { font-variant-numeric: tabular-nums; }
+
+    /* Scrollbar styling */
+    .dash-main::-webkit-scrollbar { width: 5px; }
+    .dash-main::-webkit-scrollbar-track { background: transparent; }
+    .dash-main::-webkit-scrollbar-thumb { background: rgba(15,31,78,.15); border-radius: 99px; }
+    .dash-main::-webkit-scrollbar-thumb:hover { background: rgba(15,31,78,.28); }
+
+    /* Nav active indicator */
+    .nav-item { border-right: 3px solid transparent; border-radius: 0 .65rem .65rem 0; margin-left: .65rem; margin-right: 0; padding-right: calc(1.25rem - 3px); }
+    .nav-item.active { border-right-color: #e8c97a; }
+
+    /* Section card subtle top accent */
+    .section-card--accent { border-top: 2px solid rgba(59,130,246,.35); }
+    .section-card--gold   { border-top: 2px solid var(--gold-border); }
+
+    /* ─── TOOLTIPS ─── */
+    .term-tooltip {
+      position: relative; display: inline-flex; align-items: center; gap: .2rem;
+    }
+    .tooltip-icon {
+      font-size: .58rem; background: var(--border); border-radius: 50%;
+      width: 14px; height: 14px; display: inline-flex; align-items: center;
+      justify-content: center; cursor: pointer; color: var(--muted);
+      font-weight: 600; flex-shrink: 0; user-select: none;
+      transition: background .15s var(--ease);
+    }
+    .tooltip-icon:hover { background: var(--gold-dim); color: var(--gold); }
+    .tooltip-popup {
+      position: absolute; bottom: calc(100% + 6px); right: 0;
+      background: var(--bg-sidebar); color: var(--text-on-dark);
+      border-radius: .6rem; padding: .55rem .8rem;
+      font-size: .73rem; font-weight: 400; line-height: 1.55;
+      width: 220px; box-shadow: 0 6px 24px rgba(15,31,78,.25);
+      z-index: 100; display: none; pointer-events: none;
+    }
+    .term-tooltip:hover .tooltip-popup,
+    .term-tooltip.open  .tooltip-popup { display: block; }
+
+    /* ─── DARK MODE ─── */
+    body.dark-mode {
+      --bg-page:    #0d1117;
+      --bg-card:    #161b22;
+      --bg-sidebar: #0d1117;
+      --text:       #e6edf3;
+      --muted:      rgba(230,237,243,.7);
+      --dim:        rgba(230,237,243,.48);
+      --border:     rgba(230,237,243,.1);
+      --border-hover: rgba(230,237,243,.22);
+      --glass:      rgba(255,255,255,.05);
+      --glass-hover:rgba(255,255,255,.09);
+    }
+    body.dark-mode { background: linear-gradient(160deg, #0d1117 0%, #111827 40%, #0d1117 100%); }
+    body.dark-mode .field input,
+    body.dark-mode .field select { background: rgba(255,255,255,.07); border-color: var(--border); color: var(--text); }
+    body.dark-mode .field input:focus,
+    body.dark-mode .field select:focus { background: rgba(255,255,255,.1); }
+    body.dark-mode #new-alert-text,
+    body.dark-mode #new-alert-date { background: rgba(255,255,255,.07); color: var(--text); }
+
+    /* ─── CHARTS ─── */
+    .chart-toggle-bar {
+      display: flex; gap: .35rem; flex-wrap: wrap; margin-bottom: 1rem;
+    }
+    .chart-toggle {
+      padding: .28rem .7rem; border-radius: 99px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted); font-family: var(--font);
+      font-size: .72rem; font-weight: 500; cursor: pointer;
+      transition: all .18s var(--ease);
+    }
+    .chart-toggle.active { background: var(--gold-dim); border-color: var(--gold-border); color: var(--gold-light); }
+    .chart-wrap { width: 100%; display: flex; justify-content: center; align-items: center; min-height: 160px; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: .5rem .9rem; margin-top: .65rem; }
+    .chart-legend-item { display: flex; align-items: center; gap: .3rem; font-size: .7rem; color: var(--muted); }
+    .chart-legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ─── HELP MODAL ─── */
+    .help-overlay {
+      position: fixed; inset: 0; background: rgba(15,31,78,.55);
+      z-index: 200; display: none; align-items: center; justify-content: center;
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    }
+    .help-overlay.open { display: flex; }
+    .help-modal {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 1.25rem; padding: 2rem; max-width: 520px; width: 90%;
+      max-height: 80vh; overflow-y: auto;
+      box-shadow: 0 12px 48px rgba(15,31,78,.18);
+    }
+    .help-modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: .35rem; }
+    .help-modal-sub { font-size: .8rem; color: var(--muted); margin-bottom: 1.25rem; }
+    .help-section { margin-bottom: 1rem; }
+    .help-section-title { font-size: .82rem; font-weight: 600; margin-bottom: .35rem; color: var(--gold-light); }
+    .help-section-body { font-size: .8rem; color: var(--muted); line-height: 1.7; }
+
+    @media print {
+      .sidebar { display: none !important; }
+      .dash-main { padding: 1rem; }
+      body { background: #fff; }
+      .kpi-row-wrap { position: static; background: none; }
+      .tooltip-popup { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ LANDING ══ -->
+<section class="screen" id="screen-landing" style="min-height:100vh">
+  <!-- Nav -->
+  <nav style="position:fixed;top:0;right:0;left:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:.9rem 2rem;background:rgba(248,250,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)">
+    <div style="font-size:1.4rem;font-weight:700;letter-spacing:-.04em;background:linear-gradient(90deg,#60a5fa,#a78bfa,#e8c97a,#60a5fa);background-size:300% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 4s linear infinite">NETprofit</div>
+    <button class="btn btn--outline btn--sm" onclick="goToLogin()">כניסה</button>
+  </nav>
+
+  <!-- Hero -->
+  <div style="padding:7rem 2rem 4rem;max-width:900px;margin:0 auto;text-align:center">
+    <div style="display:inline-block;background:var(--gold-dim);border:1px solid var(--gold-border);border-radius:99px;padding:.3rem .9rem;font-size:.75rem;color:var(--gold);font-weight:500;margin-bottom:1.5rem;letter-spacing:.04em">מערכת פיננסית לעסקים קטנים</div>
+    <h1 style="font-size:clamp(2rem,5vw,3.4rem);font-weight:700;letter-spacing:-.04em;line-height:1.15;margin-bottom:1.25rem;color:var(--text)">שליטה פיננסית 24/7<br><span style="color:var(--accent)">בלי להיות אנשים של מספרים</span></h1>
+    <p style="font-size:1.05rem;color:var(--muted);max-width:540px;margin:0 auto 2.5rem;line-height:1.65">דע כמה אתה מרוויח, כמה משלמים מיסים, ומה צריך לעשות עכשיו — בדוח אחד, בלחיצה אחת.</p>
+    <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn--gold" style="font-size:1rem;padding:.8rem 2rem" onclick="goToRegister()">התחל עכשיו — 7 ימים חינם</button>
+      <button class="btn btn--outline" style="font-size:.93rem" onclick="goToLogin()">כבר יש לי חשבון</button>
+    </div>
+    <div style="font-size:.75rem;color:var(--dim);margin-top:.85rem">ללא כרטיס אשראי · ביטול בכל עת</div>
+  </div>
+
+  <!-- Features -->
+  <div style="max-width:900px;margin:0 auto;padding:0 2rem 4rem">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem">
+      <div class="section-card" style="text-align:center;padding:1.75rem 1.5rem">
+        <div style="font-size:2rem;margin-bottom:.75rem">📊</div>
+        <div style="font-size:.95rem;font-weight:600;margin-bottom:.5rem">דוח מס מיידי</div>
+        <div style="font-size:.8rem;color:var(--muted);line-height:1.6">תדע בדיוק כמה מס הכנסה וביטוח לאומי אתה חייב — לפי מדרגות עדכניות</div>
+      </div>
+      <div class="section-card" style="text-align:center;padding:1.75rem 1.5rem">
+        <div style="font-size:2rem;margin-bottom:.75rem">🎯</div>
+        <div style="font-size:.95rem;font-weight:600;margin-bottom:.5rem">יעדים ומעקב</div>
+        <div style="font-size:.8rem;color:var(--muted);line-height:1.6">הגדר יעד מכירות חודשי ועקוב אחרי ההתקדמות בזמן אמת — עם פירוט לפי שירות</div>
+      </div>
+      <div class="section-card" style="text-align:center;padding:1.75rem 1.5rem">
+        <div style="font-size:2rem;margin-bottom:.75rem">📅</div>
+        <div style="font-size:.95rem;font-weight:600;margin-bottom:.5rem">תכנון שנתי</div>
+        <div style="font-size:.8rem;color:var(--muted);line-height:1.6">תכנן את השנה עם התחשבות בחגים ועונתיות — ודע מה היעד לכל חודש</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pricing -->
+  <div style="max-width:900px;margin:0 auto;padding:0 2rem 4rem">
+    <div style="text-align:center;margin-bottom:2.5rem">
+      <div style="font-size:.68rem;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem">תמחור</div>
+      <h2 style="font-size:1.8rem;font-weight:700;letter-spacing:-.03em">בחר את המסלול המתאים לך</h2>
+      <div style="font-size:.85rem;color:var(--muted);margin-top:.5rem">7 ימי ניסיון חינם לכל המסלולים · ביטול בכל עת</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem">
+      <!-- Basic -->
+      <div class="section-card" style="padding:1.75rem">
+        <div style="font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.75rem">בסיסי</div>
+        <div style="font-size:2.2rem;font-weight:700;letter-spacing:-.04em;margin-bottom:.3rem">₪49<span style="font-size:.9rem;font-weight:400;color:var(--muted)">/חודש</span></div>
+        <div style="font-size:.78rem;color:var(--dim);margin-bottom:1.5rem">לעוסקים פטורים ומתחילים</div>
+        <ul style="list-style:none;font-size:.82rem;color:var(--muted);line-height:2;margin-bottom:1.5rem">
+          <li>✓ דוח מס ורווח חודשי</li>
+          <li>✓ ניהול הכנסות והוצאות</li>
+          <li>✓ מחשבון מס הכנסה</li>
+          <li>✓ רשימת משימות חכמה</li>
+        </ul>
+        <button class="btn btn--outline btn--full" onclick="selectPlan('basic')">התחל בחינם</button>
+      </div>
+      <!-- Business — featured -->
+      <div class="section-card section-card--gold" style="padding:1.75rem;border:2px solid var(--gold-border);position:relative">
+        <div style="position:absolute;top:-12px;right:50%;transform:translateX(-50%);background:var(--gold);color:#fff;font-size:.65rem;font-weight:700;padding:.2rem .7rem;border-radius:99px;white-space:nowrap">הפופולרי ביותר</div>
+        <div style="font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--gold);margin-bottom:.75rem">עסקי</div>
+        <div style="font-size:2.2rem;font-weight:700;letter-spacing:-.04em;margin-bottom:.3rem">₪89<span style="font-size:.9rem;font-weight:400;color:var(--muted)">/חודש</span></div>
+        <div style="font-size:.78rem;color:var(--dim);margin-bottom:1.5rem">לעוסקים מורשים ועסקים צומחים</div>
+        <ul style="list-style:none;font-size:.82rem;color:var(--muted);line-height:2;margin-bottom:1.5rem">
+          <li>✓ כל מה שבבסיסי</li>
+          <li>✓ תכנון שנתי עם עונתיות</li>
+          <li>✓ יעדים ומעקב מכירות</li>
+          <li>✓ שיתוף לוואטסאפ</li>
+        </ul>
+        <button class="btn btn--gold btn--full" onclick="selectPlan('business')">התחל בחינם</button>
+      </div>
+      <!-- Pro -->
+      <div class="section-card" style="padding:1.75rem">
+        <div style="font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);margin-bottom:.75rem">פרו</div>
+        <div style="font-size:2.2rem;font-weight:700;letter-spacing:-.04em;margin-bottom:.3rem">₪149<span style="font-size:.9rem;font-weight:400;color:var(--muted)">/חודש</span></div>
+        <div style="font-size:.78rem;color:var(--dim);margin-bottom:1.5rem">לחברות ועסקים מבוססים</div>
+        <ul style="list-style:none;font-size:.82rem;color:var(--muted);line-height:2;margin-bottom:1.5rem">
+          <li>✓ כל מה שבעסקי</li>
+          <li>✓ דוח רווח והפסד (P&L)</li>
+          <li>✓ תחזית תזרים 3 חודשים</li>
+          <li>✓ ROI לפי שירות</li>
+        </ul>
+        <button class="btn btn--outline btn--full" onclick="selectPlan('pro')">התחל בחינם</button>
+      </div>
+    </div>
+
+    <!-- Consultation add-on -->
+    <div style="margin-top:2rem;background:linear-gradient(135deg,rgba(30,64,175,.06),rgba(184,146,45,.06));border:1px solid var(--gold-border);border-radius:1rem;padding:1.75rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap">
+      <div>
+        <div style="font-size:.72rem;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--gold);margin-bottom:.4rem">הצעה בלעדית לנרשמים</div>
+        <div style="font-size:1.1rem;font-weight:700;margin-bottom:.4rem">פגישת ייעוץ אישית עם דוד תפארת</div>
+        <div style="font-size:.82rem;color:var(--muted);line-height:1.6">שעה של ייעוץ פיננסי ממוקד לעסק שלך — תכנון, יעדים, ומה לשפר עכשיו</div>
+        <div style="margin-top:.6rem;display:flex;align-items:center;gap:.65rem">
+          <span style="font-size:1.1rem;font-weight:700;color:var(--text)">₪490</span>
+          <span style="font-size:.8rem;text-decoration:line-through;color:var(--dim)">₪980</span>
+          <span style="background:rgba(22,163,74,.1);color:var(--green);font-size:.72rem;font-weight:600;padding:.15rem .5rem;border-radius:.3rem">50% הנחה</span>
+        </div>
+      </div>
+      <button class="btn btn--gold" style="white-space:nowrap;flex-shrink:0" onclick="alert('נשלחה בקשה — דוד יחזור אליך בהקדם 🙂')">קבע פגישה</button>
+    </div>
+  </div>
+
+  <!-- Footer CTA -->
+  <div style="background:var(--bg-sidebar);padding:3rem 2rem;text-align:center">
+    <div style="font-size:1.5rem;font-weight:700;letter-spacing:-.03em;color:#fff;margin-bottom:.75rem">מוכן להתחיל?</div>
+    <div style="font-size:.88rem;color:rgba(255,255,255,.55);margin-bottom:1.75rem">7 ימי ניסיון חינם · ביטול בכל עת · ללא כרטיס אשראי</div>
+    <button class="btn btn--gold" style="font-size:1rem;padding:.8rem 2.2rem" onclick="goToRegister()">התחל עכשיו בחינם</button>
+  </div>
+</section>
+
+<!-- ══ AUTH ══ -->
+<section class="screen" id="screen-auth">
+  <div class="auth-box">
+    <div class="brand-title">NETprofit</div>
+    <div class="brand-tagline">שליטה פיננסית חכמה לעסק שלך</div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="setAuthMode('register')">הירשם עכשיו</button>
+        <button class="auth-tab" onclick="setAuthMode('login')">כבר רשום</button>
+      </div>
+      <div id="msg-auth" class="msg"></div>
+      <form id="auth-form" onsubmit="handleAuth(event)">
+        <div class="field" id="field-fullname">
+          <label>שם מלא</label>
+          <input type="text" id="auth-name" placeholder="ישראל ישראלי" />
+        </div>
+        <div class="field">
+          <label>אימייל</label>
+          <input type="email" id="auth-email" placeholder="your@email.com" required />
+        </div>
+        <div class="field">
+          <label>סיסמה</label>
+          <input type="password" id="auth-password" placeholder="לפחות 6 תווים" required minlength="6" />
+        </div>
+        <button type="submit" class="btn btn--gold btn--full" id="auth-btn">הירשם</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STEP 1 ══ -->
+<section class="screen" id="screen-step1">
+  <div class="wizard-wrap">
+    <div style="text-align:center;margin-bottom:1.5rem">
+      <div class="steps">
+        <div class="step-dot active" id="s1d1">1</div>
+        <div class="step-line"></div>
+        <div class="step-dot" id="s1d2">2</div>
+        <div class="step-line"></div>
+        <div class="step-dot" id="s1d3">3</div>
+      </div>
+      <div class="step-title">פרטי העסק שלך</div>
+      <div class="step-sub">נתחיל להכיר אחד את השני</div>
+    </div>
+    <div id="msg-step1" class="msg"></div>
+    <div class="field"><label>שם מלא</label><input type="text" id="s1-name" placeholder="ישראל ישראלי" /></div>
+    <div class="field"><label>שם העסק</label><input type="text" id="s1-biz" placeholder="סטודיו ישראל / חשמלאי ישראל וכו׳" /></div>
+    <div style="font-size:.76rem;font-weight:500;color:var(--muted);margin-bottom:.65rem">סוג העסק</div>
+    <div class="biz-types">
+      <div class="biz-type-card" onclick="selectBizType('exempt',this)">
+        <div class="biz-type-icon">🟡</div>
+        <div class="biz-type-name">עוסק פטור</div>
+        <div class="biz-type-desc">עד ₪120,000/שנה</div>
+      </div>
+      <div class="biz-type-card" onclick="selectBizType('licensed',this)">
+        <div class="biz-type-icon">🔵</div>
+        <div class="biz-type-name">עוסק מורשה</div>
+        <div class="biz-type-desc">מע״מ + הכנסות גבוהות</div>
+      </div>
+      <div class="biz-type-card" onclick="selectBizType('company',this)">
+        <div class="biz-type-icon">⚫</div>
+        <div class="biz-type-name">חברה בע״מ</div>
+        <div class="biz-type-desc">תאגיד נפרד</div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <div></div>
+      <button class="btn btn--gold" onclick="saveStep1()">המשך ←</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STEP 2 ══ -->
+<section class="screen" id="screen-step2">
+  <div class="wizard-wrap">
+    <div style="text-align:center;margin-bottom:1.5rem">
+      <div class="steps">
+        <div class="step-dot done">✓</div>
+        <div class="step-line"></div>
+        <div class="step-dot active">2</div>
+        <div class="step-line"></div>
+        <div class="step-dot">3</div>
+      </div>
+      <div class="step-title">הכנסות ויעדים</div>
+      <div class="step-sub">מה אתה מוכר ובכמה?</div>
+    </div>
+    <div id="msg-step2" class="msg"></div>
+    <div style="font-size:.76rem;font-weight:500;color:var(--muted);margin-bottom:.3rem">שירותים ומוצרים</div>
+    <div style="font-size:.66rem;color:var(--dim);margin-bottom:.75rem">שם · מחיר ליחידה · כמות בחודש</div>
+    <div class="items-list" id="revenue-list"></div>
+    <button class="add-btn" onclick="addRevenueRow()">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      הוסף שירות / מוצר
+    </button>
+    <div class="goal-box">
+      <div class="goal-label">🎯 כמה אתה רוצה להרוויח נטו בסוף החודש?</div>
+      <div class="goal-row">
+        <span class="goal-shekel">₪</span>
+        <input type="number" id="goal-input" placeholder="10,000" min="0" />
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn--outline" onclick="showScreen('screen-step1')">→ חזרה</button>
+      <button class="btn btn--gold" onclick="saveStep2()">המשך ←</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STEP 3 ══ -->
+<section class="screen" id="screen-step3">
+  <div class="wizard-wrap">
+    <div style="text-align:center;margin-bottom:1.5rem">
+      <div class="steps">
+        <div class="step-dot done">✓</div>
+        <div class="step-line"></div>
+        <div class="step-dot done">✓</div>
+        <div class="step-line"></div>
+        <div class="step-dot active">3</div>
+      </div>
+      <div class="step-title">הוצאות העסק</div>
+      <div class="step-sub">מה יוצא מהקופה כל חודש?</div>
+    </div>
+    <div id="msg-step3" class="msg"></div>
+    <div style="font-size:.76rem;font-weight:500;color:var(--muted);margin-bottom:.3rem">הוצאות חודשיות</div>
+    <div style="font-size:.66rem;color:var(--dim);margin-bottom:.75rem">שם · סכום · האם כולל מע״מ?</div>
+    <div class="items-list" id="expense-list"></div>
+    <button class="add-btn" onclick="addExpenseRow()">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      הוסף הוצאה
+    </button>
+    <div class="form-actions">
+      <button class="btn btn--outline" onclick="showScreen('screen-step2')">→ חזרה</button>
+      <button class="btn btn--gold" onclick="saveStep3()">חשב לי ←</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══ DASHBOARD ══ -->
+<section class="screen" id="screen-dash">
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-title">NETprofit</div>
+      <div class="sidebar-biz" id="sb-biz">—</div>
+    </div>
+
+    <div class="nav-item active" onclick="switchNav('overview',this)" data-tab="overview">
+      <span class="nav-icon">📊</span> דשבורד ראשי
+    </div>
+    <div class="nav-item" onclick="switchNav('income',this)" data-tab="income">
+      <span class="nav-icon">💰</span> הכנסות
+    </div>
+    <div class="nav-item" onclick="switchNav('expenses',this)" data-tab="expenses">
+      <span class="nav-icon">💸</span> הוצאות
+    </div>
+    <div class="nav-item" onclick="switchNav('annual',this)" data-tab="annual">
+      <span class="nav-icon">📅</span> תכנון שנתי
+    </div>
+    <div class="nav-item" onclick="switchNav('goals',this)" data-tab="goals">
+      <span class="nav-icon">🎯</span> יעדים
+    </div>
+    <div class="nav-item" onclick="switchNav('tasks',this)" data-tab="tasks">
+      <span class="nav-icon">✅</span> משימות
+    </div>
+    <div class="nav-item" onclick="switchNav('settings',this)" data-tab="settings">
+      <span class="nav-icon">⚙️</span> הגדרות
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user" id="sb-email">—</div>
+      <button class="btn btn--outline btn--sm btn--full" style="margin-bottom:.4rem" onclick="showScreen('screen-landing')">← דף הבית</button>
+      <button class="btn btn--danger btn--sm btn--full" onclick="doSignOut()">יציאה מהחשבון</button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="dash-main">
+    <div class="dash-header">
+      <div class="dash-header-left">
+        <div class="dash-greeting" id="dash-greeting">שלום 👋</div>
+        <div class="dash-sub" id="dash-sub">—</div>
+      </div>
+      <div class="dash-header-actions">
+        <button class="btn btn--outline btn--sm" onclick="openHelp()">❓ הסבר</button>
+        <button class="btn btn--outline btn--sm" onclick="window.print()">🖨 הדפס</button>
+        <button class="btn btn--gold btn--sm" onclick="switchNavById('settings')">⚙ עריכה</button>
+      </div>
+    </div>
+
+    <!-- KPIs (sticky) -->
+    <div class="kpi-row-wrap">
+    <div class="kpi-row" id="kpi-row">
+      <div class="kpi-card kpi-card--blue">
+        <div class="kpi-label">מחזור חודשי בפועל</div>
+        <div class="kpi-value" id="kpi-rev">—</div>
+        <div class="kpi-note" id="kpi-rev-note" style="font-size:.7rem"></div>
+      </div>
+      <div class="kpi-card kpi-card--red">
+        <div class="kpi-label">הוצאות חודשיות</div>
+        <div class="kpi-value" id="kpi-exp">—</div>
+        <div class="kpi-note" id="kpi-exp-note"></div>
+      </div>
+      <div class="kpi-card" id="kpi-profit-card">
+        <div class="kpi-label" onclick="this.querySelector('.term-tooltip')?.classList.toggle('open')">רווח נטו <span class="term-tooltip" style="vertical-align:middle"><span class="tooltip-icon">?</span><span class="tooltip-popup">מה שנשאר בכיס לאחר הוצאות, מסים וביטוח לאומי</span></span></div>
+        <div class="kpi-value" id="kpi-profit">—</div>
+        <div class="kpi-note" id="kpi-profit-note"></div>
+      </div>
+      <div class="kpi-card kpi-card--gold">
+        <div class="kpi-label">משכורת מומלצת</div>
+        <div class="kpi-value" id="kpi-salary">—</div>
+        <div class="kpi-note" id="kpi-salary-note"></div>
+      </div>
+    </div>
+    </div><!-- /kpi-row-wrap -->
+
+    <!-- TAB: Overview -->
+    <div class="tab-pane active" id="pane-overview">
+      <div class="two-col">
+        <!-- LEFT: פיצול הכנסות + גרף עוגה -->
+        <div>
+          <div class="section-card section-card--accent" style="margin-bottom:1.25rem">
+            <div class="section-label">פיצול מחזור</div>
+            <div class="flow-track" id="flow-track"></div>
+            <div class="flow-legend" id="flow-legend"></div>
+            <!-- גרף עוגה -->
+            <div style="margin-top:1.1rem">
+              <div style="font-size:.66rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.65rem">גרף עוגה — חלוקת המחזור</div>
+              <div class="chart-wrap" id="pie-chart-wrap"></div>
+              <div class="chart-legend" id="pie-legend"></div>
+            </div>
+          </div>
+          <!-- גרפים נוספים עם אפשרות בחירה -->
+          <div class="section-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+              <div class="section-label" style="margin-bottom:0">גרפים נוספים</div>
+            </div>
+            <div class="chart-toggle-bar">
+              <button class="chart-toggle active" onclick="switchChart('bar',this)">הכנסות לפי מוצר</button>
+              <button class="chart-toggle" onclick="switchChart('expenses',this)">הוצאות לפי קטגוריה</button>
+              <button class="chart-toggle" onclick="switchChart('monthly',this)">מגמה חודשית</button>
+            </div>
+            <div id="extra-chart-wrap"></div>
+          </div>
+        </div>
+        <!-- RIGHT: הכנסות vs הוצאות + פירוט הכנסות -->
+        <div>
+          <div class="section-card section-card--accent" style="margin-bottom:1.25rem">
+            <div class="section-label">📊 הכנסות מול הוצאות</div>
+            <div id="inc-exp-chart"></div>
+          </div>
+          <div class="section-card">
+            <div class="section-label">💰 פירוט הכנסות לפי מוצר</div>
+            <div id="income-breakdown-chart"></div>
+          </div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="section-card">
+          <div class="section-label">פירוט מלא</div>
+          <div id="breakdown-rows"></div>
+          <div id="tax-brackets-section" style="margin-top:1rem"></div>
+        </div>
+        <div>
+          <div class="tip-box" id="tip-box"></div>
+          <div class="section-card section-card--gold">
+            <div class="section-label">🎯 סימולטור — מה צריך כדי להגיע ליעד?</div>
+            <div id="sim-auto"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Income -->
+    <div class="tab-pane" id="pane-income">
+      <div class="two-col" style="align-items:start">
+
+        <!-- עמודה שמאל: קטלוג מוצרים -->
+        <div class="section-card section-card--accent">
+          <div class="section-label">📦 קטלוג שירותים ומוצרים</div>
+          <div style="font-size:.8rem;color:var(--muted);margin-bottom:1rem;line-height:1.6">
+            הגדר כאן את כל סוגי ההכנסות שלך — שם, מחיר ויעד כמות חודשי.<br>
+            <span style="font-size:.72rem;color:var(--dim)">שינויים ישפיעו על כל החישובים.</span>
+          </div>
+          <div class="items-list" id="income-tab-list"></div>
+          <button class="add-btn" onclick="addIncomeTabRow()">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            הוסף שירות / מוצר
+          </button>
+          <button class="btn btn--gold btn--sm" onclick="saveIncomeTab()">שמור ועדכן דוח</button>
+        </div>
+
+        <!-- עמודה ימין: מכירות החודש -->
+        <div>
+          <div class="section-card section-card--gold" style="margin-bottom:1.25rem">
+            <div class="section-label">📊 מה נמכר החודש — בפועל</div>
+            <div style="font-size:.8rem;color:var(--muted);margin-bottom:.85rem">עדכן כמה מכרת מכל שירות החודש. הנתונים האלה מסנכרנים עם הסימולטור.</div>
+            <div id="monthly-sales-body"></div>
+          </div>
+          <div class="section-card" id="sold-progress-card" style="display:none">
+            <div class="section-label">📈 התקדמות לעומת יעד</div>
+            <div id="sold-progress-body"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAB: Expenses -->
+    <div class="tab-pane" id="pane-expenses">
+      <div class="section-card">
+        <div class="section-label">הוצאות חודשיות — עדכון</div>
+        <div style="font-size:.66rem;color:var(--dim);margin-bottom:.85rem">שינויים כאן יעדכנו את כל הדוח באופן מיידי</div>
+        <div class="items-list" id="expenses-tab-list"></div>
+        <button class="add-btn" onclick="addExpensesTabRow()">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          הוסף הוצאה
+        </button>
+        <div style="display:flex;justify-content:flex-start;gap:.65rem;margin-top:.5rem">
+          <button class="btn btn--gold btn--sm" onclick="saveExpensesTab()">שמור ועדכן דוח</button>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-label">📋 הוצאות מוכרות במע״מ</div>
+        <div id="vat-list"></div>
+      </div>
+    </div>
+
+    <!-- TAB: Annual -->
+    <div class="tab-pane" id="pane-annual"></div>
+
+    <!-- TAB: Goals -->
+    <div class="tab-pane" id="pane-goals">
+      <div id="goals-derived-info"></div>
+      <!-- Section A: הגדרת יעד שנתי -->
+      <div class="section-card section-card--gold" style="margin-bottom:1.25rem">
+        <div class="section-label">🎯 הגדרת יעד שנתי</div>
+        <div class="settings-row" style="margin-bottom:1rem">
+          <div class="field">
+            <label>יעד הכנסה שנתי</label>
+            <div style="display:flex;align-items:center;gap:.5rem">
+              <span style="font-size:1.1rem;font-weight:700;color:var(--gold)">₪</span>
+              <input type="number" id="goals-annual-rev" placeholder="200,000" min="0" style="flex:1;background:#f5f7ff;border:1px solid var(--border);border-radius:.65rem;padding:.6rem .9rem;font-family:var(--font);font-size:.93rem;color:var(--text);outline:none;direction:ltr" />
+            </div>
+          </div>
+          <div class="field">
+            <label>יעד רווח שנתי</label>
+            <div style="display:flex;align-items:center;gap:.5rem">
+              <span style="font-size:1.1rem;font-weight:700;color:var(--green)">₪</span>
+              <input type="number" id="goals-annual-profit" placeholder="80,000" min="0" style="flex:1;background:#f5f7ff;border:1px solid var(--border);border-radius:.65rem;padding:.6rem .9rem;font-family:var(--font);font-size:.93rem;color:var(--text);outline:none;direction:ltr" />
+            </div>
+          </div>
+        </div>
+        <button class="btn btn--gold btn--sm" onclick="saveAnnualGoal()">שמור יעד שנתי</button>
+        <div id="goals-annual-breakdown" style="margin-top:1.25rem"></div>
+      </div>
+
+      <!-- Section B: מעקב יעדים חודשיים -->
+      <div class="section-card section-card--accent" style="margin-bottom:1.25rem">
+        <div class="section-label">📈 מעקב חודש נוכחי</div>
+        <div id="goals-monthly-tracker"></div>
+      </div>
+
+      <!-- Section C: היסטוריית יעדים -->
+      <div class="section-card">
+        <div class="section-label">📋 היסטוריית יעדים</div>
+        <div id="goals-history"></div>
+      </div>
+    </div>
+
+    <!-- TAB: Tasks -->
+    <div class="tab-pane" id="pane-tasks">
+      <div class="two-col">
+        <div class="section-card">
+          <div class="section-label">משימות חודשיות / שבועיות</div>
+          <div class="tasks-tabs">
+            <button class="tasks-tab active" onclick="switchTasksTab('monthly',this)">חודשי</button>
+            <button class="tasks-tab" onclick="switchTasksTab('weekly',this)">שבועי</button>
+          </div>
+          <div id="tasks-list"></div>
+          <button class="wa-btn" onclick="sendWhatsApp()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+            שלח סיכום לוואטסאפ
+          </button>
+        </div>
+        <div class="section-card">
+          <div class="section-label">📅 לוח ניהול חודשי</div>
+          <div id="tasks-calendar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Settings -->
+    <div class="tab-pane" id="pane-settings">
+      <div id="msg-settings" class="msg" style="margin-bottom:1rem"></div>
+
+      <!-- Section: פרטי עסק -->
+      <div class="section-card settings-section">
+        <div class="settings-title">👤 פרטי עסק</div>
+        <div class="settings-row">
+          <div class="field"><label>שם מלא</label><input type="text" id="set-name" /></div>
+          <div class="field"><label>שם העסק</label><input type="text" id="set-biz" /></div>
+        </div>
+        <div style="font-size:.76rem;font-weight:500;color:var(--muted);margin-bottom:.65rem">סוג העסק</div>
+        <div class="biz-types" style="max-width:480px">
+          <div class="biz-type-card" onclick="selectBizType('exempt',this)" id="set-bt-exempt">
+            <div class="biz-type-icon">🟡</div><div class="biz-type-name">עוסק פטור</div>
+          </div>
+          <div class="biz-type-card" onclick="selectBizType('licensed',this)" id="set-bt-licensed">
+            <div class="biz-type-icon">🔵</div><div class="biz-type-name">עוסק מורשה</div>
+          </div>
+          <div class="biz-type-card" onclick="selectBizType('company',this)" id="set-bt-company">
+            <div class="biz-type-icon">⚫</div><div class="biz-type-name">חברה בע״מ</div>
+          </div>
+        </div>
+        <div style="margin-top:1.25rem">
+          <div class="goal-box" style="max-width:340px">
+            <div class="goal-label">🎯 יעד רווח נטו חודשי</div>
+            <div class="goal-row">
+              <span class="goal-shekel">₪</span>
+              <input type="number" id="set-goal" placeholder="10,000" min="0" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: מע"מ ומס -->
+      <div class="section-card settings-section">
+        <div class="settings-title">🧾 מע״מ ומס</div>
+        <div class="settings-row">
+          <div class="field">
+            <label>מספר עוסק / ח.פ</label>
+            <input type="text" id="set-vat-num" placeholder="123456789" dir="ltr" />
+          </div>
+          <div class="field">
+            <label>תדירות דיווח מע״מ</label>
+            <select id="set-vat-freq">
+              <option value="bimonthly">כל חודשיים</option>
+              <option value="monthly">חודשי</option>
+            </select>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="field" style="max-width:200px">
+            <label>מקדמת מס הכנסה %</label>
+            <input type="number" id="set-tax-advance" placeholder="10" min="0" max="100" dir="ltr" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: הגדרות דוחות -->
+      <div class="section-card settings-section">
+        <div class="settings-title">📊 הגדרות דוחות</div>
+        <div class="settings-row">
+          <div class="field">
+            <label>שנת מס מתחילה ב</label>
+            <select id="set-tax-year-start">
+              <option value="january">ינואר</option>
+              <option value="april">אפריל</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>פורמט ייצוא מועדף</label>
+            <select id="set-export-fmt">
+              <option value="pdf">PDF</option>
+              <option value="excel">Excel</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="max-width:120px">
+          <label>מטבע</label>
+          <input type="text" value="₪ שקל ישראלי" disabled style="opacity:.55; cursor:not-allowed" />
+        </div>
+      </div>
+
+      <!-- Section: התראות -->
+      <div class="section-card settings-section">
+        <div class="settings-title">🔔 התראות</div>
+        <div class="settings-row" style="align-items:flex-end">
+          <div class="field" style="max-width:200px">
+            <label>תזכורת שליחת ניירת לרו״ח (יום בחודש)</label>
+            <input type="number" id="set-accountant-day" placeholder="1" min="1" max="28" dir="ltr" />
+          </div>
+          <div class="field" style="max-width:200px">
+            <label style="display:flex;align-items:center;gap:.5rem">
+              <span>תזכורת תשלום מע״מ</span>
+              <div class="toggle-sw" id="set-vat-reminder" onclick="this.classList.toggle('on')"></div>
+            </label>
+            <div style="font-size:.72rem;color:var(--dim);margin-top:.3rem">תזכיר לפני מועד הדיווח</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: מצב תצוגה -->
+      <div class="section-card settings-section">
+        <div class="settings-title">🎨 מצב תצוגה</div>
+        <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+          <button id="theme-light-btn" class="btn btn--outline btn--sm" onclick="setTheme('light')" style="flex:1;min-width:100px">☀️ בהיר</button>
+          <button id="theme-dark-btn" class="btn btn--outline btn--sm" onclick="setTheme('dark')" style="flex:1;min-width:100px">🌙 כהה</button>
+        </div>
+        <div style="font-size:.72rem;color:var(--dim);margin-top:.65rem">מצב כהה משפיע על כל הממשק</div>
+      </div>
+
+      <!-- Section: התראות אישיות -->
+      <div class="section-card settings-section">
+        <div class="settings-title">🔔 התראות אישיות</div>
+        <div id="custom-alerts-list" style="margin-bottom:.75rem"></div>
+        <div style="display:flex;gap:.5rem;align-items:center">
+          <input type="text" id="new-alert-text" placeholder="תיאור ההתראה..." style="flex:1;background:#f5f7ff;border:1px solid var(--border);border-radius:.65rem;padding:.55rem .9rem;font-family:var(--font);font-size:.85rem;color:var(--text);outline:none" />
+          <input type="date" id="new-alert-date" style="background:#f5f7ff;border:1px solid var(--border);border-radius:.65rem;padding:.55rem .75rem;font-family:var(--font);font-size:.82rem;color:var(--text);outline:none" />
+          <button class="btn btn--gold btn--sm" onclick="addCustomAlert()">הוסף</button>
+        </div>
+      </div>
+
+      <!-- Section: אבטחה -->
+      <div class="section-card settings-section">
+        <div class="settings-title">🔒 אבטחה</div>
+        <div class="field" style="max-width:360px">
+          <label>אימייל חשבון</label>
+          <input type="email" id="set-email-display" disabled style="opacity:.55; cursor:not-allowed" />
+        </div>
+        <div id="msg-password" class="msg" style="margin-bottom:.75rem"></div>
+        <div class="settings-row" style="max-width:480px">
+          <div class="field">
+            <label>סיסמה חדשה</label>
+            <input type="password" id="set-new-pw" placeholder="לפחות 6 תווים" minlength="6" />
+          </div>
+          <div class="field">
+            <label>אישור סיסמה</label>
+            <input type="password" id="set-confirm-pw" placeholder="חזור על הסיסמה" />
+          </div>
+        </div>
+        <button class="btn btn--outline btn--sm" onclick="changePassword()">עדכן סיסמה</button>
+      </div>
+
+      <div style="padding-bottom:1.5rem">
+        <button class="btn btn--gold" onclick="saveSettings()">שמור את כל ההגדרות</button>
+      </div>
+    </div>
+
+  </main>
+</section>
+
+<!-- ══ HELP MODAL ══ -->
+<div class="help-overlay" id="help-overlay" onclick="if(event.target===this)closeHelp()">
+  <div class="help-modal">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem">
+      <div>
+        <div class="help-modal-title" id="help-title">הסבר</div>
+        <div class="help-modal-sub" id="help-sub"></div>
+      </div>
+      <button onclick="closeHelp()" style="background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--muted);padding:.25rem;line-height:1">✕</button>
+    </div>
+    <div id="help-body"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // ─── TOOLTIPS ───
+  const TERM_DEFS = {
+    'מחזור':           'סך כל הכנסות העסק לפני ניכויים כלשהם. זה המספר שאומר לך כמה כסף נכנס לעסק — לפני הוצאות, מיסים וכל ניכוי אחר.',
+    'מחזור עסקאות':    'סך כל הכנסות העסק לפני ניכויים כלשהם. זה המספר שאומר לך כמה כסף נכנס לעסק — לפני הוצאות, מיסים וכל ניכוי אחר.',
+    'מחזור חודשי':     'סך כל ההכנסות שנכנסו לעסק החודש, לפני כל ניכוי. זה לא הרווח — זה הסכום הכולל שלקוחות שילמו לך.',
+    'רווח נטו':        'מה שנשאר בכיס בסוף החודש — לאחר שניכית הוצאות עסקיות, מס הכנסה וביטוח לאומי. זה הכסף שבאמת שלך.',
+    'מס הכנסה':        'מס פרוגרסיבי לפי מדרגות: עד ₪81,480 — 10% | ₪81,480–₪116,760 — 14% | ₪116,760–₪187,440 — 20% | ₪187,440–₪260,520 — 31% | ₪260,520–₪557,400 — 35% | מעל ₪557,400 — 47%. כל מדרגה מחושבת רק על החלק הרלוונטי.',
+    'ביטוח לאומי':     'כעצמאי אתה משלם ב-2 שלבים: עד הכנסה שנתית של ₪90,264 — 6.72% | מעל — 11.23%. זה כולל גם ביטוח בריאות. משולם כמקדמות חודשיות.',
+    'מע״מ':            'מס ערך מוסף 18% — כעוסק מורשה אתה גובה 18% מהלקוח ומעביר לרשות המסים. בתמורה אתה מנכה מע״מ ששילמת על הוצאותיך. כעוסק פטור — אינך גובה ואינך מנכה.',
+    'תזרים מזומנים':   'כסף שנכנס ויוצא בפועל מהחשבון — לא רווח על הנייר. אפשר להיות רווחי על הנייר אך לסבול ממחסור במזומן (למשל, לקוחות שלא שילמו עדיין).',
+    'EBITDA':          'רווח לפני ריבית (Interest), מס (Tax), פחת (Depreciation) והפחתות (Amortization) — מדד לביצועי הליבה של העסק, ללא השפעות חשבונאיות ומימוניות.',
+    'דיבידנד':         'חלוקת רווחי חברה לבעלי המניות לאחר תשלום מס חברות (23%). מס הדיבידנד עצמו הוא 25% נוספים. שיעור כולל עשוי להגיע ל-42%.',
+    'הוצאות מוכרות':   'הוצאות שמוכרות לניכוי לצורכי מס — מקטינות את ההכנסה החייבת ואת המס שתשלם. חשוב לשמור חשבוניות מס מקוריות לכל הוצאה.',
+    'מקדמות מס':       'תשלומים חודשיים לרשות המסים על-חשבון מס ההכנסה השנתי שלך. אחוז המקדמה נקבע על-ידי מנהל מקרה בפקיד שומה, בד"כ 10%–25% מהמחזור.',
+    'משכורת מומלצת':   '85% מהרווח הנטו — הסכום שמומלץ למשוך כשכר. השאר (15%) נשאר כרזרבה לתשלום מיסים, הוצאות בלתי צפויות ושינויים בתזרים.',
+  }
+
+  // ─── HELP CONTENT ───
+  const HELP_CONTENT = {
+    overview: {
+      title: '📊 דשבורד ראשי',
+      sub: 'סקירה מלאה של מצב העסק החודשי',
+      sections: [
+        { title: 'KPI — 4 מספרים בראש העמוד', body: 'מחזור חודשי: סך כל הכנסות שנכנסו. הוצאות: כל מה שיצא. רווח נטו: מה נשאר אחרי הכל. משכורת מומלצת: הסכום הבטוח למשיכה.' },
+        { title: 'פיצול מחזור + גרף עוגה', body: 'מראה לך כמה מהמחזור הולך להוצאות, מיסים ומה נשאר כרווח — בפסקול ויזואלי ובגרף עוגה.' },
+        { title: 'גרפים נוספים', body: 'בחר בין: הכנסות לפי מוצר (עמודות), פיצול הוצאות, ומגמה חודשית.' },
+        { title: 'הכנסות מול הוצאות', body: 'גרף עמודות שמשווה הכנסות להוצאות ומציג את הרווח הצפוי.' },
+        { title: 'פירוט מלא', body: 'כל השורות בחישוב — מהמחזור עד הרווח הנטו, כולל חישוב מס הכנסה, ביטוח לאומי ומע"מ.' },
+        { title: 'סימולטור', body: 'מחשב לך אוטומטית מה צריך לעשות כדי להגיע ליעד הרווח שהגדרת, לפי הימים שנותרו בחודש.' },
+      ]
+    },
+    income: {
+      title: '💰 הכנסות',
+      sub: 'ניהול המוצרים, מכירות חודשיות ותשלומים',
+      sections: [
+        { title: 'רשימת המוצרים / שירותים', body: 'כאן מופיעים כל השירותים שהגדרת — שם, מחיר ויעד כמות חודשי. אלה הנתונים הבסיסיים שמהם מחושב כל הדוח.' },
+        { title: 'כמות שנמכרה', body: 'לחץ + כדי להוסיף כמות שמכרת החודש. בתחילת החודש מתחיל מ-0. ככל שתוסיף — תראה כמה נותר למכור להגיע ליעד.' },
+        { title: 'חלוקה לתשלומים', body: 'ניתן לסמן עסקה כמחולקת לתשלומים. התשלומים הבאים יופיעו בתכנון השנתי כהכנסה עתידית.' },
+        { title: 'שמור ועדכן', body: 'כל שינוי בלשונית ההכנסות ישפיע מיידית על כל הדוח — לחץ "שמור ועדכן" כדי לאשר.' },
+      ]
+    },
+    expenses: {
+      title: '💸 הוצאות',
+      sub: 'ניהול הוצאות עסקיות והכרה במע"מ',
+      sections: [
+        { title: 'הוצאות חודשיות', body: 'הכנס את כל ההוצאות החודשיות — שם וסכום. סמן "מע"מ" רק אם יש לך חשבונית מס מוכרת — זה ייתר לך מס.' },
+        { title: 'הוצאות מוכרות במע"מ', body: 'רשימת הוצאות שמותר לנכות מהן מע"מ. חשוב: חייב להיות חשבונית מס מקורית.' },
+      ]
+    },
+    annual: {
+      title: '📅 תכנון שנתי',
+      sub: 'תחזית שנתית ותכנון לפי עונתיות',
+      sections: [
+        { title: 'נתונים שנתיים', body: 'מחושב לפי המחזור החודשי הנוכחי × 12, עם התאמה לעונתיות (חגים, עונות חלשות/חזקות).' },
+        { title: 'לחיצה על חודש', body: 'לחץ על כל חודש כדי לפתוח לוח ימים — שם תוכל להזין עסקאות שנסגרו בכל יום ולעקוב אחרי ההתקדמות.' },
+        { title: 'חודשים באדום', body: 'חודשים עם ירידה צפויה (פסח, חגי תשרי) מסומנים באדום. מומלץ להגדיל מחזור בחודשים שלפניהם.' },
+      ]
+    },
+    goals: {
+      title: '🎯 יעדים',
+      sub: 'תכנון יעד שנתי ומעקב התקדמות',
+      sections: [
+        { title: 'יעד שנתי', body: 'נגזר מיעד הרווח שהגדרת בהתחלה × 12. המערכת מחשבת כמה מחזור שנתי נדרש להגיע לרווח הזה, ומחלקת לחודשים לפי עונתיות.' },
+        { title: 'מעקב חודשי', body: 'השוואה בין היעד החודשי לביצוע בפועל — מחזור ורווח.' },
+        { title: 'היסטוריה', body: 'ארכיון של החודשים הקודמים — ראה אם עמדת ביעדים לאורך זמן.' },
+      ]
+    },
+    tasks: {
+      title: '✅ משימות',
+      sub: 'רשימת משימות חודשיות ושבועיות',
+      sections: [
+        { title: 'משימות חודשיות', body: 'פעולות שצריך לעשות פעם בחודש — שליחת ניירת לרו"ח, מקדמות מס וכו\'.' },
+        { title: 'משימות שבועיות', body: 'מעקב שבועי — חשבוניות פתוחות, בדיקת חשבון בנק.' },
+        { title: 'שלח לוואטסאפ', body: 'ייצוא סיכום עם הסטטוס לוואטסאפ — שלח ליועץ, שותף או לעצמך.' },
+      ]
+    },
+    settings: {
+      title: '⚙️ הגדרות',
+      sub: 'הגדרת פרטי עסק, מס ועדפות',
+      sections: [
+        { title: 'פרטי עסק', body: 'שם, סוג עסק (עוסק פטור/מורשה/חברה) ויעד רווח חודשי. סוג העסק משפיע ישירות על חישוב המס.' },
+        { title: 'מע"מ ומס', body: 'מספר עוסק, תדירות דיווח מע"מ ואחוז מקדמת מס. אחוז המקדמה משפיע על החישובים.' },
+        { title: 'מצב כהה/בהיר', body: 'שנה את ערכת הצבעים של המערכת לפי העדפתך.' },
+        { title: 'התראות', body: 'הגדר תזכורות אישיות לתשלומים, דיווחים ומועדים חשובים.' },
+      ]
+    },
+  }
+
+  function term(label, key) {
+    const def = TERM_DEFS[key || label] || ''
+    if (!def) return label
+    return `<span class="term-tooltip" onclick="this.classList.toggle('open')">${label}<span class="tooltip-icon">?</span><span class="tooltip-popup">${def}</span></span>`
+  }
+
+  // ─── SUPABASE ───
+  const SUPABASE_URL = 'https://lpnianqpcskkfximwvgh.supabase.co'
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxwbmlhbnFwY3Nra2Z4aW13dmdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYwOTQ2ODgsImV4cCI6MjA5MTY3MDY4OH0.PNgM-XZUaMff9KWSDkZh4tsp-HbVmCNA2JQbuM0WDYc'
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+
+  // ─── STATE ───
+  const state = { user: null, authMode: 'register', bizType: null, isPremium: false }
+  let _rd = {}          // report data cache
+  let _currentTasksTab = 'monthly'
+
+  // ─── SCREENS ───
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'))
+    document.getElementById(id).classList.add('active')
+    if (id !== 'screen-dash') window.scrollTo(0, 0)
+  }
+
+  // Landing page helpers
+  function goToRegister() { setAuthMode('register'); showScreen('screen-auth') }
+  function goToLogin()    { setAuthMode('login');    showScreen('screen-auth') }
+  function selectPlan(plan) {
+    // CardCom hook ready — currently just sends to register
+    goToRegister()
+  }
+
+  // ─── MESSAGES ───
+  function showMsg(id, text, type = 'error') {
+    const el = document.getElementById('msg-' + id)
+    if (!el) return
+    el.textContent = text
+    el.className = 'msg msg--' + type + ' show'
+  }
+  function clearMsg(id) {
+    const el = document.getElementById('msg-' + id)
+    if (el) { el.textContent = ''; el.className = 'msg' }
+  }
+
+  // ─── AUTH ───
+  function setAuthMode(mode) {
+    state.authMode = mode
+    const tabs = document.querySelectorAll('.auth-tab')
+    tabs[0].classList.toggle('active', mode === 'register')
+    tabs[1].classList.toggle('active', mode === 'login')
+    document.getElementById('field-fullname').style.display = mode === 'register' ? 'block' : 'none'
+    document.getElementById('auth-btn').textContent = mode === 'register' ? 'הירשם' : 'התחבר'
+    clearMsg('auth')
+  }
+
+  async function handleAuth(e) {
+    e.preventDefault()
+    clearMsg('auth')
+    const btn   = document.getElementById('auth-btn')
+    const email = document.getElementById('auth-email').value.trim()
+    const pass  = document.getElementById('auth-password').value
+    btn.innerHTML = '<span class="loading"></span>'
+    btn.disabled = true
+    try {
+      let res
+      if (state.authMode === 'register') {
+        res = await sb.auth.signUp({ email, password: pass })
+      } else {
+        res = await sb.auth.signInWithPassword({ email, password: pass })
+      }
+      if (res.error) throw res.error
+      state.user = res.data.user
+      // Admin bypass
+      if (email === 'david@netprofit.co.il') state.isPremium = true
+      const { data: profile } = await sb.from('profiles').select('*').eq('id', state.user.id).single()
+      if (profile) { prefillStep1(profile); await loadAndShowDash() }
+      else showScreen('screen-step1')
+    } catch (err) {
+      const map = {
+        'Invalid login credentials': 'אימייל או סיסמה שגויים',
+        'User already registered':   'אימייל זה כבר רשום — התחבר במקום',
+        'Email not confirmed':        'יש לאמת את האימייל תחילה',
+      }
+      showMsg('auth', map[err.message] || err.message)
+    } finally {
+      btn.textContent = state.authMode === 'register' ? 'הירשם' : 'התחבר'
+      btn.disabled = false
+    }
+  }
+
+  function prefillStep1(profile) {
+    document.getElementById('s1-name').value = profile.full_name || ''
+    document.getElementById('s1-biz').value  = profile.business_name || ''
+    if (profile.business_type) {
+      const map = { exempt: 0, licensed: 1, company: 2 }
+      const cards = document.querySelectorAll('#screen-step1 .biz-type-card')
+      const idx = map[profile.business_type]
+      if (idx !== undefined) { cards[idx].classList.add('selected'); state.bizType = profile.business_type }
+    }
+  }
+
+  async function doSignOut() {
+    await sb.auth.signOut()
+    state.user = null; state.bizType = null; state.isPremium = false; _rd = {}
+    document.querySelectorAll('.biz-type-card').forEach(c => c.classList.remove('selected'))
+    showScreen('screen-landing')
+  }
+
+  function selectBizType(type, el) {
+    el.closest('.biz-types').querySelectorAll('.biz-type-card').forEach(c => c.classList.remove('selected'))
+    el.classList.add('selected')
+    state.bizType = type
+  }
+
+  // ─── STEP 1 ───
+  async function saveStep1() {
+    clearMsg('step1')
+    const name = document.getElementById('s1-name').value.trim()
+    const biz  = document.getElementById('s1-biz').value.trim()
+    if (!name) return showMsg('step1', 'נא להכניס שם מלא')
+    if (!biz)  return showMsg('step1', 'נא להכניס שם עסק')
+    if (!state.bizType) return showMsg('step1', 'נא לבחור סוג עסק')
+    const { error } = await sb.from('profiles').upsert({ id: state.user.id, full_name: name, business_name: biz, business_type: state.bizType })
+    if (error) return showMsg('step1', 'שגיאה בשמירה, נסה שוב')
+    await loadRevenueRows()
+    showScreen('screen-step2')
+  }
+
+  // ─── REVENUE ROWS ───
+  function addRevenueRow(name = '', price = '', qty = 1) {
+    const row = document.createElement('div')
+    row.className = 'item-row item-row--rev'
+    row.innerHTML = `
+      <input type="text"   class="rev-name"  placeholder="שם השירות / מוצר" value="${escHtml(name)}" />
+      <div class="item-divider"></div>
+      <input type="number" class="num-input rev-price" placeholder="מחיר ₪" value="${price}" min="0" />
+      <input type="number" class="qty-input rev-qty"   placeholder="כמות"   value="${qty}"  min="1" />
+      <button class="btn btn--danger" onclick="this.closest('.item-row').remove()">✕</button>`
+    document.getElementById('revenue-list').appendChild(row)
+  }
+
+  async function loadRevenueRows() {
+    const { data } = await sb.from('revenue_items').select('*').eq('user_id', state.user.id)
+    const list = document.getElementById('revenue-list')
+    list.innerHTML = ''
+    if (data && data.length) data.forEach(r => addRevenueRow(r.name, r.price, r.quantity))
+    else addRevenueRow()
+    const { data: goals } = await sb.from('monthly_goals').select('*').eq('user_id', state.user.id).order('created_at', { ascending: false }).limit(1)
+    if (goals && goals.length) document.getElementById('goal-input').value = goals[0].target_profit
+  }
+
+  // ─── STEP 2 ───
+  async function saveStep2() {
+    clearMsg('step2')
+    const rows  = [...document.querySelectorAll('#revenue-list .item-row')]
+    const items = []
+    for (const row of rows) {
+      const name  = row.querySelector('.rev-name').value.trim()
+      const price = parseFloat(row.querySelector('.rev-price').value)
+      const qty   = parseFloat(row.querySelector('.rev-qty').value) || 1
+      if (name && price > 0) items.push({ name, price, qty })
+      else if (name || price) return showMsg('step2', 'יש שורות עם פרטים חסרים')
+    }
+    if (!items.length) return showMsg('step2', 'נא להוסיף לפחות שירות אחד עם מחיר')
+    const goal = parseFloat(document.getElementById('goal-input').value)
+    if (!goal || goal <= 0) return showMsg('step2', 'נא להכניס יעד רווח חודשי')
+    await sb.from('revenue_items').delete().eq('user_id', state.user.id)
+    await sb.from('revenue_items').insert(items.map(i => ({ user_id: state.user.id, name: i.name, price: i.price, quantity: i.qty })))
+    await sb.from('monthly_goals').delete().eq('user_id', state.user.id)
+    await sb.from('monthly_goals').insert({ user_id: state.user.id, target_profit: goal, month: new Date().toISOString().slice(0, 7) })
+    await loadExpenseRows()
+    showScreen('screen-step3')
+  }
+
+  // ─── EXPENSE ROWS ───
+  function addExpenseRow(name = '', amount = '', hasVat = false) {
+    const row = document.createElement('div')
+    row.className = 'item-row item-row--exp'
+    row.innerHTML = `
+      <input type="text"   class="exp-name"   placeholder="שם ההוצאה" value="${escHtml(name)}" />
+      <div class="item-divider"></div>
+      <input type="number" class="num-input exp-amount" placeholder="סכום ₪" value="${amount}" min="0" />
+      <label class="vat-toggle">
+        <div class="toggle-sw ${hasVat ? 'on' : ''}" onclick="this.classList.toggle('on')"></div>
+        מע״מ
+      </label>
+      <button class="btn btn--danger" onclick="this.closest('.item-row').remove()">✕</button>`
+    document.getElementById('expense-list').appendChild(row)
+  }
+
+  async function loadExpenseRows() {
+    const { data } = await sb.from('expenses').select('*').eq('user_id', state.user.id)
+    const list = document.getElementById('expense-list')
+    list.innerHTML = ''
+    if (data && data.length) data.forEach(e => addExpenseRow(e.name, e.amount, e.includes_vat))
+    else addExpenseRow()
+  }
+
+  // ─── STEP 3 ───
+  async function saveStep3() {
+    clearMsg('step3')
+    const btn = document.querySelector('#screen-step3 .btn--gold')
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="loading"></span>' }
+    try {
+      const rows  = [...document.querySelectorAll('#expense-list .item-row')]
+      const items = []
+      for (const row of rows) {
+        const name   = row.querySelector('.exp-name').value.trim()
+        const amount = parseFloat(row.querySelector('.exp-amount').value)
+        const hasVat = row.querySelector('.toggle-sw').classList.contains('on')
+        if (name && amount > 0) items.push({ name, amount, hasVat })
+      }
+      const { error: delErr } = await sb.from('expenses').delete().eq('user_id', state.user.id)
+      if (delErr) throw delErr
+      if (items.length) {
+        const { error: insErr } = await sb.from('expenses').insert(items.map(i => ({ user_id: state.user.id, name: i.name, amount: i.amount, includes_vat: i.hasVat })))
+        if (insErr) throw insErr
+      }
+      await loadAndShowDash()
+    } catch (err) {
+      console.error('saveStep3 error:', err)
+      showMsg('step3', 'שגיאה בשמירה: ' + (err.message || 'נסה שוב'))
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'חשב לי ←' }
+    }
+  }
+
+  // ─── LOADING OVERLAY ───
+  function showDashLoading(on) {
+    let el = document.getElementById('dash-loading')
+    if (on) {
+      if (!el) {
+        el = document.createElement('div')
+        el.id = 'dash-loading'
+        el.style.cssText = 'position:fixed;inset:0;background:rgba(6,13,46,.7);display:flex;align-items:center;justify-content:center;z-index:999;backdrop-filter:blur(4px)'
+        el.innerHTML = '<div style="text-align:center"><div class="loading" style="width:32px;height:32px;border-width:3px;border-top-color:#e8c97a;border-color:rgba(255,255,255,.15)"></div><div style="font-size:.82rem;color:var(--muted);margin-top:.75rem">טוען נתונים...</div></div>'
+        document.body.appendChild(el)
+      }
+      el.style.display = 'flex'
+    } else {
+      if (el) el.style.display = 'none'
+    }
+  }
+
+  // ─── LOAD & SHOW DASHBOARD ───
+  async function loadAndShowDash() {
+    showDashLoading(true)
+    try {
+      const [pRes, rRes, eRes, gRes] = await Promise.all([
+        sb.from('profiles').select('*').eq('id', state.user.id).single(),
+        sb.from('revenue_items').select('*').eq('user_id', state.user.id),
+        sb.from('expenses').select('*').eq('user_id', state.user.id),
+        sb.from('monthly_goals').select('*').eq('user_id', state.user.id).order('created_at', { ascending: false }).limit(1)
+      ])
+      const profile  = pRes.data
+      const revenues = rRes.data || []
+      const expenses = eRes.data || []
+      const goal     = gRes.data?.[0]?.target_profit || 0
+
+      if (!profile) { showDashLoading(false); return showScreen('screen-step1') }
+
+      // Populate income/expense tabs
+      populateIncomeTab(revenues)
+      populateExpensesTab(expenses)
+      populateSettingsTab(profile, goal)
+
+      computeAndRender(profile, revenues, expenses, goal)
+      showScreen('screen-dash')
+    } catch (err) {
+      console.error('loadAndShowDash error:', err)
+      showMsg('step3', 'שגיאה בטעינת הנתונים: ' + err.message)
+    } finally {
+      showDashLoading(false)
+    }
+  }
+
+  // ─── TAX FUNCTIONS ───
+  function calcIncomeTax(annual) {
+    const brackets = [
+      { limit:  81480, rate: .10 },
+      { limit: 116760, rate: .14 },
+      { limit: 187440, rate: .20 },
+      { limit: 260520, rate: .31 },
+      { limit: 557400, rate: .35 },
+      { limit: Infinity, rate: .47 },
+    ]
+    let tax = 0, prev = 0
+    for (const b of brackets) {
+      if (annual <= prev) break
+      tax += (Math.min(annual, b.limit) - prev) * b.rate
+      prev = b.limit
+    }
+    return tax
+  }
+  function calcNI(annual) {
+    const thresh = 90264
+    return Math.min(annual, thresh) * .0672 + Math.max(0, annual - thresh) * .1123
+  }
+
+  // ─── FORMAT ───
+  function fmt(n)  { return '₪' + Math.round(n).toLocaleString('he-IL') }
+  function pct(part, total) { return total > 0 ? Math.round((part / total) * 100) : 0 }
+  function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;') }
+
+  // ─── COMPUTE & RENDER ───
+  function computeAndRender(profile, revenues, expenses, goal) {
+    try { _computeAndRenderInner(profile, revenues, expenses, goal) }
+    catch(err) { console.error('computeAndRender error:', err); alert('שגיאה בחישוב הדוח: ' + err.message) }
+  }
+  function _computeAndRenderInner(profile, revenues, expenses, goal) {
+    const biz       = profile.business_type
+    const firstName = (profile.full_name || '').split(' ')[0]
+    const months    = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר']
+    const now       = new Date()
+    const monthLabel= `${months[now.getMonth()]} ${now.getFullYear()}`
+    const bizLabels = { exempt: 'עוסק פטור', licensed: 'עוסק מורשה', company: 'חברה בע״מ' }
+
+    // Sidebar / header
+    document.getElementById('sb-biz').textContent      = profile.business_name || ''
+    document.getElementById('sb-email').textContent    = state.user?.email || ''
+    document.getElementById('dash-greeting').textContent = `שלום, ${firstName} 👋`
+    document.getElementById('dash-sub').textContent    = `${bizLabels[biz]} · ${monthLabel}`
+
+    const grossRev = revenues.reduce((s, r) => s + r.price * r.quantity, 0)
+
+    let totalExp = 0, vatOnExp = 0
+    expenses.forEach(e => {
+      if (e.includes_vat) { const net = e.amount / 1.18; totalExp += net; vatOnExp += e.amount - net }
+      else totalExp += e.amount
+    })
+
+    let netProfit, salary, required, taxes, flowSegs = [], breakRows = [], tip = ''
+
+    if (biz === 'exempt') {
+      const annualInc = grossRev * 12
+      const tax12 = calcIncomeTax(annualInc) / 12
+      const ni12  = calcNI(annualInc) / 12
+      taxes    = tax12 + ni12
+      netProfit= grossRev - totalExp - taxes
+      salary   = netProfit * .85
+      required = goal + totalExp + taxes
+      breakRows = [
+        { l:'הכנסות ברוטו',          v: fmt(grossRev),            c:'var(--text)' },
+        { l:'הוצאות עסקיות',          v:'('+fmt(totalExp)+')',      c:'var(--red)' },
+        { l:'מס הכנסה (חודשי)',        v:'('+fmt(tax12)+')',         c:'var(--red)' },
+        { l:'ביטוח לאומי (חודשי)',     v:'('+fmt(ni12)+')',          c:'var(--red)' },
+        { l:'רווח נטו',               v: fmt(netProfit),            c:'var(--green)', total:true },
+        { l:'משכורת מומלצת (85%)',    v: fmt(salary),               c:'var(--gold-light)' },
+        { l:'חיסכון / השקעה (10%)',   v: fmt(netProfit*.10),        c:'var(--accent)' },
+      ]
+      flowSegs = [
+        { label:'הוצאות', pct: pct(totalExp, grossRev), color:'#f87171' },
+        { label:'מיסים',  pct: pct(taxes,    grossRev), color:'#fbbf24' },
+        { label:'רווח נטו', pct: pct(netProfit, grossRev), color:'#4ade80' },
+      ]
+      tip = '💡 כעוסק פטור אתה פטור ממע״מ אבל מוגבל ל-₪120,000 הכנסות בשנה. אם אתה מתקרב לתקרה — כדאי לשקול מעבר לעוסק מורשה. מס הכנסה וביטוח לאומי משולמים במקדמות חודשיות.'
+
+    } else if (biz === 'licensed') {
+      const vatRev  = grossRev * .18
+      const netVat  = vatRev - vatOnExp
+      const taxBase = Math.max(0, (grossRev - totalExp) * 12)
+      const tax12   = calcIncomeTax(taxBase) / 12
+      const ni12    = calcNI(taxBase) / 12
+      taxes    = tax12 + ni12
+      netProfit= grossRev - totalExp - taxes
+      salary   = netProfit * .85
+      required = goal + totalExp + taxes
+      breakRows = [
+        { l:'הכנסות ברוטו (ללא מע״מ)',    v: fmt(grossRev),            c:'var(--text)' },
+        { l:'מע״מ על הכנסות (18%)',        v: fmt(vatRev),              c:'var(--muted)' },
+        { l:'מע״מ על הוצאות (ניכוי)',       v: fmt(vatOnExp),            c:'var(--muted)' },
+        { l:'מע״מ נטו לתשלום',             v:'('+fmt(netVat)+')',        c:'var(--red)' },
+        { l:'הוצאות עסקיות (נטו)',         v:'('+fmt(totalExp)+')',      c:'var(--red)' },
+        { l:term('מס הכנסה','מס הכנסה')+' (חודשי)',  v:'('+fmt(tax12)+')',  c:'var(--red)' },
+        { l:term('ביטוח לאומי','ביטוח לאומי')+' (חודשי)', v:'('+fmt(ni12)+')', c:'var(--red)' },
+        { l:term('רווח נטו','רווח נטו'),   v: fmt(netProfit),            c:'var(--green)', total:true },
+        { l:'משכורת מומלצת (85%)',         v: fmt(salary),               c:'var(--gold-light)' },
+        { l:'חיסכון / השקעה (10%)',        v: fmt(netProfit*.10),        c:'var(--accent)' },
+      ]
+      flowSegs = [
+        { label:'הוצאות',    pct: pct(totalExp,     grossRev), color:'#f87171' },
+        { label:'מע״מ נטו',  pct: pct(netVat,       grossRev), color:'#fbbf24' },
+        { label:'מיסים',     pct: pct(taxes,        grossRev), color:'#fb923c' },
+        { label:'רווח נטו',  pct: pct(netProfit,    grossRev), color:'#4ade80' },
+      ]
+      tip = '💡 כעוסק מורשה אתה גובה מע״מ 18% מהלקוחות ומנכה מע״מ על הוצאות מוכרות. מע״מ נטו משולם לרשות המסים כל חודשיים.'
+
+    } else {
+      const ebitda     = grossRev - totalExp
+      const corpTax    = Math.max(0, ebitda) * .23
+      const afterCorp  = ebitda - corpTax
+      const mgmtSalary = Math.min(afterCorp * .5, 20000)
+      const divBase    = Math.max(0, afterCorp - mgmtSalary)
+      const divTax     = divBase * .25
+      const netDiv     = divBase - divTax
+      const takeHome   = mgmtSalary + netDiv
+      netProfit= takeHome; salary = takeHome; taxes = corpTax + divTax
+      required = grossRev  // company: required turnover ~ current (goal is take-home)
+      breakRows = [
+        { l:'הכנסות ברוטו',               v: fmt(grossRev),             c:'var(--text)' },
+        { l:'הוצאות עסקיות',               v:'('+fmt(totalExp)+')',       c:'var(--red)' },
+        { l:term('EBITDA','EBITDA'),       v: fmt(ebitda),               c:'var(--text)' },
+        { l:'מס חברות (23%)',              v:'('+fmt(corpTax)+')',        c:'var(--red)' },
+        { l:'רווח לאחר מס',                v: fmt(afterCorp),            c:'var(--text)', total:true },
+        { l:'משכורת מנהל',                 v:'('+fmt(mgmtSalary)+')',     c:'var(--gold-light)' },
+        { l:term('דיבידנד','דיבידנד')+' ברוטו', v: fmt(divBase),         c:'var(--text)' },
+        { l:'מס דיבידנד (25%)',            v:'('+fmt(divTax)+')',         c:'var(--red)' },
+        { l:'דיבידנד נטו',                 v: fmt(netDiv),               c:'var(--green)' },
+        { l:'סה״כ הכנסה אישית',             v: fmt(takeHome),             c:'var(--green)', total:true },
+      ]
+      flowSegs = [
+        { label:'הוצאות',     pct: pct(totalExp, grossRev), color:'#f87171' },
+        { label:'מס חברות',   pct: pct(corpTax,  grossRev), color:'#fbbf24' },
+        { label:'מס דיבידנד', pct: pct(divTax,   grossRev), color:'#fb923c' },
+        { label:'הכנסה אישית',pct: pct(takeHome, grossRev), color:'#4ade80' },
+      ]
+      tip = '💡 בחברה בע״מ כדאי לשלב משכורת מנהל (מוכרת כהוצאה) עם דיבידנד. המשכורת חייבת במס הכנסה ובביטוח לאומי — הדיבידנד ב-25% בלבד.'
+    }
+
+    _rd = { biz, grossRev, revenues, expenses, totalExp, goal, netProfit, salary, required, taxes, userId: state.user?.id, profile, firstName }
+
+    // KPIs
+    const profitMet   = goal > 0 && netProfit >= goal
+    const profitColor = goal > 0 ? (profitMet ? 'var(--green)' : 'var(--red)') : 'var(--text)'
+    const profCard    = document.getElementById('kpi-profit-card')
+    profCard.className = 'kpi-card ' + (goal > 0 ? (profitMet ? 'kpi-card--green' : 'kpi-card--red') : '')
+    document.getElementById('kpi-rev').textContent         = fmt(grossRev)
+    document.getElementById('kpi-exp').textContent         = fmt(totalExp)
+    document.getElementById('kpi-profit').textContent      = fmt(netProfit)
+    document.getElementById('kpi-profit').style.color      = profitColor
+    document.getElementById('kpi-salary').textContent      = fmt(salary)
+    document.getElementById('kpi-rev-note').innerHTML = goal > 0
+      ? `נדרש להגיע ליעד: <strong style="color:var(--accent)">${fmt(required)}</strong>`
+      : `סך הכנסות החודש`
+    document.getElementById('kpi-exp-note').textContent    = `${pct(totalExp, grossRev)}% מהמחזור`
+    document.getElementById('kpi-profit-note').textContent = goal > 0 ? (netProfit >= goal ? `✅ מעל היעד (${fmt(goal)})` : `⚠️ יעד: ${fmt(goal)}`) : ''
+    document.getElementById('kpi-salary-note').textContent = biz === 'company' ? 'שכר + דיבידנד נטו' : '85% מהרווח'
+
+    // Flow bar
+    const totalP = flowSegs.reduce((s,sg)=>s+sg.pct,0)
+    const rem    = Math.max(0,100-totalP)
+    document.getElementById('flow-track').innerHTML =
+      flowSegs.map(sg=>`<div class="flow-seg" style="width:${sg.pct}%;background:${sg.color}"></div>`).join('') +
+      (rem>0 ? `<div class="flow-seg" style="width:${rem}%;background:rgba(255,255,255,.04)"></div>` : '')
+    document.getElementById('flow-legend').innerHTML =
+      flowSegs.map(sg=>`<div class="flow-legend-item"><div class="flow-dot" style="background:${sg.color}"></div>${sg.label} ${sg.pct}%</div>`).join('')
+
+    // Breakdown (br-label uses innerHTML to support term() tooltips)
+    document.getElementById('breakdown-rows').innerHTML = breakRows.map(r=>`
+      <div class="breakdown-row ${r.total?'breakdown-row--total':''}">
+        <span class="br-label">${r.l}</span>
+        <span class="br-val" style="color:${r.c}">${r.v}</span>
+      </div>`).join('')
+
+    // Tip
+    document.getElementById('tip-box').textContent = tip
+
+    // Charts
+    renderPieChart(flowSegs, 'pie-chart-wrap', 'pie-legend')
+    renderIncExpChart(grossRev, totalExp, taxes, netProfit)
+    renderIncomeBreakdownChart(revenues)
+    renderExtraChart()
+
+    // Tax brackets
+    renderTaxBrackets(biz)
+
+    // Auto simulator (based on stored goal)
+    renderAutoSim()
+
+    // Annual plan tab
+    renderAnnualPlan()
+
+    // VAT list
+    renderVatList(biz)
+
+    // Tasks
+    renderTasks()
+  }
+
+  // ─── SVG CHARTS ───
+  function renderPieChart(segs, wrapId, legendId) {
+    const wrap = document.getElementById(wrapId)
+    const legend = document.getElementById(legendId)
+    if (!wrap) return
+    const total = segs.reduce((s, sg) => s + sg.pct, 0)
+    if (total <= 0) { wrap.innerHTML = '<div style="font-size:.75rem;color:var(--dim);text-align:center">אין נתונים</div>'; return }
+    const cx = 80, cy = 80, r = 68
+    let startAngle = -Math.PI / 2
+    let paths = ''
+    segs.forEach(sg => {
+      if (sg.pct <= 0) return
+      const angle = (sg.pct / 100) * 2 * Math.PI
+      const endAngle = startAngle + angle
+      const x1 = cx + r * Math.cos(startAngle)
+      const y1 = cy + r * Math.sin(startAngle)
+      const x2 = cx + r * Math.cos(endAngle)
+      const y2 = cy + r * Math.sin(endAngle)
+      const largeArc = angle > Math.PI ? 1 : 0
+      paths += `<path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${largeArc},1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${sg.color}" stroke="var(--bg-card)" stroke-width="2"/>`
+      startAngle = endAngle
+    })
+    // donut hole
+    paths += `<circle cx="${cx}" cy="${cy}" r="36" fill="var(--bg-card)"/>`
+    wrap.innerHTML = `<svg width="160" height="160" viewBox="0 0 160 160">${paths}</svg>`
+    if (legend) {
+      legend.innerHTML = segs.filter(s=>s.pct>0).map(sg =>
+        `<div class="chart-legend-item"><div class="chart-legend-dot" style="background:${sg.color}"></div>${sg.label} ${sg.pct}%</div>`
+      ).join('')
+    }
+  }
+
+  function renderIncExpChart(grossRev, totalExp, taxes, netProfit) {
+    const el = document.getElementById('inc-exp-chart')
+    if (!el) return
+    const items = [
+      { label: 'מחזור', val: grossRev, color: '#60a5fa' },
+      { label: 'הוצאות', val: totalExp, color: '#f87171' },
+      { label: 'מיסים', val: taxes, color: '#fbbf24' },
+      { label: 'רווח נטו', val: Math.max(0, netProfit), color: '#4ade80' },
+    ]
+    const maxVal = Math.max(...items.map(i => i.val), 1)
+    el.innerHTML = items.map(item => {
+      const pct = Math.max(2, Math.round((item.val / maxVal) * 100))
+      return `<div style="margin-bottom:.6rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.22rem;gap:.5rem">
+          <span style="font-size:.75rem;color:var(--muted);white-space:nowrap">${item.label}</span>
+          <span style="font-size:.75rem;font-weight:600;direction:ltr;white-space:nowrap">${fmt(item.val)}</span>
+        </div>
+        <div style="height:10px;background:rgba(15,31,78,.08);border-radius:99px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:${item.color};border-radius:99px;transition:width .5s var(--ease)"></div>
+        </div>
+      </div>`
+    }).join('')
+  }
+
+  function renderIncomeBreakdownChart(revenues) {
+    const el = document.getElementById('income-breakdown-chart')
+    if (!el) return
+    if (!revenues || !revenues.length) { el.innerHTML = '<div style="font-size:.75rem;color:var(--dim);text-align:center;padding:1rem">אין מוצרים</div>'; return }
+    const total = revenues.reduce((s, r) => s + r.price * r.quantity, 0)
+    const colors = ['#60a5fa','#a78bfa','#4ade80','#fbbf24','#f87171','#fb923c','#34d399']
+    el.innerHTML = revenues.map((r, i) => {
+      const val = r.price * r.quantity
+      const p = total > 0 ? Math.round((val / total) * 100) : 0
+      return `<div style="margin-bottom:.55rem">
+        <div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:.25rem">
+          <span style="color:var(--muted)">${escHtml(r.name)}</span>
+          <span style="font-weight:600;direction:ltr">${fmt(val)} (${p}%)</span>
+        </div>
+        <div style="height:6px;background:rgba(15,31,78,.08);border-radius:99px">
+          <div style="height:100%;width:${p}%;background:${colors[i%colors.length]};border-radius:99px;transition:width .5s var(--ease)"></div>
+        </div>
+      </div>`
+    }).join('')
+  }
+
+  let _currentChart = 'bar'
+  function switchChart(type, btn) {
+    _currentChart = type
+    document.querySelectorAll('.chart-toggle').forEach(b => b.classList.remove('active'))
+    if (btn) btn.classList.add('active')
+    renderExtraChart()
+  }
+
+  function renderExtraChart() {
+    const el = document.getElementById('extra-chart-wrap')
+    if (!el || !_rd.biz) return
+    if (_currentChart === 'bar') {
+      const d = _rd
+      const colors = ['#60a5fa','#a78bfa','#4ade80','#fbbf24','#f87171','#fb923c','#34d399']
+      if (!d.revenues || !d.revenues.length) { el.innerHTML = '<div style="font-size:.75rem;color:var(--dim);padding:.5rem">אין מוצרים</div>'; return }
+      el.innerHTML = d.revenues.map((r, i) => {
+        const val = r.price * r.quantity
+        const p = d.grossRev > 0 ? Math.round((val/d.grossRev)*100) : 0
+        return `<div style="margin-bottom:.6rem">
+          <div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:.2rem">
+            <span style="color:var(--muted)">${escHtml(r.name)}</span>
+            <span style="font-weight:600;direction:ltr">${fmt(val)}</span>
+          </div>
+          <div style="height:8px;background:rgba(15,31,78,.08);border-radius:99px">
+            <div style="height:100%;width:${p}%;background:${colors[i%colors.length]};border-radius:99px;transition:width .5s"></div>
+          </div>
+        </div>`
+      }).join('')
+    } else if (_currentChart === 'expenses') {
+      const d = _rd
+      if (!d.expenses || !d.expenses.length) { el.innerHTML = '<div style="font-size:.75rem;color:var(--dim);padding:.5rem">אין הוצאות</div>'; return }
+      const colors = ['#f87171','#fb923c','#fbbf24','#a78bfa','#60a5fa']
+      const totalExp = d.totalExp || 1
+      el.innerHTML = d.expenses.map((e, i) => {
+        const amt = e.includes_vat ? e.amount / 1.18 : e.amount
+        const p = Math.round((amt/totalExp)*100)
+        return `<div style="margin-bottom:.6rem">
+          <div style="display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:.2rem">
+            <span style="color:var(--muted)">${escHtml(e.name)}</span>
+            <span style="font-weight:600;direction:ltr">${fmt(amt)}</span>
+          </div>
+          <div style="height:8px;background:rgba(15,31,78,.08);border-radius:99px">
+            <div style="height:100%;width:${p}%;background:${colors[i%colors.length]};border-radius:99px"></div>
+          </div>
+        </div>`
+      }).join('')
+    } else {
+      // מגמה חודשית — מדמה נתונים על בסיס MONTH_MULT
+      const d = _rd
+      const months = ['ינ','פב','מר','אפ','מי','יו','יל','אג','ספ','אוק','נו','דצ']
+      const now = new Date()
+      const curM = now.getMonth()
+      const maxRev = d.grossRev * 1.3 || 1
+      const barW = 14, gap = 4, svgW = months.length * (barW + gap)
+      let rects = ''
+      months.forEach((m, i) => {
+        const mult = MONTH_MULT[i]
+        const val = d.grossRev * mult
+        const h = Math.round((val/maxRev)*70)
+        const x = i * (barW + gap)
+        const isCur = i === curM
+        rects += `<rect x="${x}" y="${80-h}" width="${barW}" height="${h}" rx="3" fill="${isCur?'var(--gold)':'#3b82f6'}" opacity="${isCur?1:.7}"/>`
+        rects += `<text x="${x + barW/2}" y="92" font-size="7" fill="var(--muted)" text-anchor="middle" font-family="Rubik,sans-serif">${m}</text>`
+      })
+      el.innerHTML = `<svg width="100%" viewBox="0 0 ${svgW} 98" style="margin-top:.5rem">${rects}</svg>`
+    }
+  }
+
+  // ─── TAX BRACKETS ───
+  function renderTaxBrackets(biz) {
+    const el = document.getElementById('tax-brackets-section')
+    if (!el) return
+    if (biz === 'company') { el.innerHTML = ''; return }
+
+    // Annual income = grossRev * 12 (approximate; used only to highlight bracket)
+    const annualIncome = (_rd.grossRev || 0) * 12
+    const bracketLimits = [0, 81480, 116760, 187440, 260520, 557400, Infinity]
+    const userBracket = bracketLimits.findIndex((lo, i) => {
+      const hi = bracketLimits[i + 1]
+      return annualIncome >= lo && (hi === undefined || annualIncome < hi)
+    })
+
+    const rows = [
+      ['₪0 – ₪81,480',      '10%', '₪8,148',    'var(--green)'],
+      ['₪81,480 – ₪116,760','14%', '₪4,939',    'var(--green)'],
+      ['₪116,760 – ₪187,440','20%','₪14,136',   'var(--gold-light)'],
+      ['₪187,440 – ₪260,520','31%','₪22,654',   'var(--gold)'],
+      ['₪260,520 – ₪557,400','35%','₪103,908',  'var(--red)'],
+      ['מעל ₪557,400',       '47%', 'בלי תקרה', '#c026d3'],
+    ]
+
+    const tableRows = rows.map((r, i) => {
+      const isUser = i === userBracket
+      return `<tr style="border-bottom:1px solid var(--border);background:${isUser ? 'rgba(96,165,250,.09)' : i%2===0 ? 'transparent' : 'rgba(15,31,78,.02)'}">
+        <td style="padding:.32rem .4rem;color:var(--muted);direction:ltr;text-align:right;font-size:.73rem">${r[0]}</td>
+        <td style="padding:.32rem .4rem;font-weight:700;color:${r[3]};text-align:center;font-size:.73rem">${r[1]}</td>
+        <td style="padding:.32rem .4rem;direction:ltr;text-align:right;font-size:.73rem">${r[2]}</td>
+        <td style="padding:.32rem .4rem;text-align:center;font-size:.75rem;width:20px">${isUser ? '<span title="אתה כאן" style="color:var(--accent);font-weight:700">◀</span>' : ''}</td>
+      </tr>`
+    }).join('')
+
+    el.innerHTML = `
+      <div style="border-top:1px solid var(--border);padding-top:.85rem;margin-top:.25rem">
+        <div style="font-size:.66rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.65rem">📊 מדרגות מס הכנסה 2025</div>
+        ${annualIncome > 0 ? `<div style="font-size:.72rem;color:var(--dim);margin-bottom:.55rem">מבוסס על הכנסה שנתית משוערת: <strong style="color:var(--text)">${fmt(annualIncome)}</strong></div>` : ''}
+        <table style="width:100%;border-collapse:collapse">
+          <thead><tr style="border-bottom:1px solid var(--border)">
+            <th style="text-align:right;padding:.28rem .35rem;color:var(--dim);font-weight:500;font-size:.68rem">טווח שנתי</th>
+            <th style="text-align:center;padding:.28rem .35rem;color:var(--dim);font-weight:500;font-size:.68rem">אחוז</th>
+            <th style="text-align:right;padding:.28rem .35rem;color:var(--dim);font-weight:500;font-size:.68rem">מס לטווח</th>
+            <th style="width:20px"></th>
+          </tr></thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+        <div style="font-size:.66rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:.85rem;margin-bottom:.65rem">📋 ביטוח לאומי — עצמאי 2025</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem">
+          <div style="background:rgba(15,31,78,.04);border-radius:.45rem;padding:.55rem .7rem;${annualIncome > 0 && annualIncome < 90264 ? 'border:1px solid rgba(30,64,175,.3);background:rgba(96,165,250,.07)' : ''}">
+            <div style="font-size:.68rem;color:var(--muted);margin-bottom:.25rem">עד ₪90,264 שנתי ${annualIncome > 0 && annualIncome < 90264 ? '<span style="color:var(--accent);font-weight:700">◀</span>' : ''}</div>
+            <div style="font-size:.95rem;font-weight:700;color:var(--accent)">6.72%</div>
+          </div>
+          <div style="background:rgba(15,31,78,.04);border-radius:.45rem;padding:.55rem .7rem;${annualIncome >= 90264 ? 'border:1px solid rgba(220,38,38,.25);background:rgba(220,38,38,.05)' : ''}">
+            <div style="font-size:.68rem;color:var(--muted);margin-bottom:.25rem">מעל ₪90,264 שנתי ${annualIncome >= 90264 ? '<span style="color:var(--red);font-weight:700">◀</span>' : ''}</div>
+            <div style="font-size:.95rem;font-weight:700;color:var(--red)">11.23%</div>
+          </div>
+        </div>
+      </div>`
+  }
+
+  // ─── AUTO SIMULATOR ───
+  function renderAutoSim() {
+    const el = document.getElementById('sim-auto')
+    if (!el || !_rd.goal || _rd.goal <= 0) {
+      if (el) el.innerHTML = '<div style="font-size:.82rem;color:var(--muted);text-align:center;padding:.75rem 0">הגדר יעד רווח בהגדרות כדי לראות את הסימולטור</div>'
+      return
+    }
+    const d = _rd
+    const now = new Date()
+    const totalDays = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
+    const daysPassed = now.getDate()
+    const daysLeft = totalDays - daysPassed
+    const pctMonthDone = Math.round((daysPassed / totalDays) * 100)
+    const goalMet = d.netProfit >= d.goal
+
+    // ─ מחזור נדרש
+    const revRate = d.grossRev > 0 && d.netProfit > 0 ? d.grossRev / d.netProfit : 2.5
+    const requiredTurnover = Math.round(d.goal * revRate)
+
+    if (goalMet) {
+      el.innerHTML = `
+        <div style="background:rgba(22,163,74,.07);border:1px solid rgba(22,163,74,.3);border-radius:.75rem;padding:.9rem 1rem;margin-bottom:.75rem">
+          <div style="font-size:.88rem;font-weight:700;color:var(--green);margin-bottom:.3rem">✅ עברת את היעד החודשי!</div>
+          <div style="font-size:.8rem;color:var(--muted)">רווח נוכחי: <strong>${fmt(d.netProfit)}</strong> · יעד: ${fmt(d.goal)} · עודף: <strong style="color:var(--green)">${fmt(d.netProfit-d.goal)}</strong></div>
+        </div>
+        <div style="font-size:.78rem;color:var(--muted);text-align:center">${daysLeft} ימים נותרו — שקול להגדיל יעד לחודש הבא</div>`
+      return
+    }
+
+    const gap = d.goal - d.netProfit
+    const extraRevNeeded = Math.round(gap * revRate)
+
+    // תוכנית פעולה לפי מוצרים
+    const productPlan = d.revenues && d.revenues.length && d.grossRev > 0
+      ? d.revenues.map(r => {
+          const uid = d.userId || ''
+          const ym = now.toISOString().slice(0,7)
+          const alreadySold = parseInt(localStorage.getItem(`sold_${uid}_${ym}_${r.name}`)) || 0
+          const totalNeeded = Math.ceil(r.quantity * requiredTurnover / d.grossRev)
+          const stillNeeded = Math.max(0, totalNeeded - alreadySold)
+          const perDay = daysLeft > 0 ? Math.ceil(stillNeeded / daysLeft) : stillNeeded
+          return { name: r.name, price: r.price, totalNeeded, alreadySold, stillNeeded, perDay }
+        })
+      : []
+
+    el.innerHTML = `
+      <!-- פס התקדמות -->
+      <div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:.3rem">
+        <span>התקדמות החודש</span>
+        <span style="font-weight:600;color:${pctMonthDone>=75?'var(--red)':'var(--text)'}">${pctMonthDone}% עבר · <strong>${daysLeft} ימים נותרו</strong></span>
+      </div>
+      <div style="height:6px;background:rgba(15,31,78,.08);border-radius:99px;margin-bottom:1rem">
+        <div style="height:100%;width:${pctMonthDone}%;background:${pctMonthDone>=75?'var(--red)':'var(--gold)'};border-radius:99px"></div>
+      </div>
+
+      <!-- מה נדרש -->
+      <div style="background:rgba(30,64,175,.06);border:1px solid rgba(30,64,175,.18);border-radius:.75rem;padding:.85rem 1rem;margin-bottom:.85rem">
+        <div style="font-size:.78rem;font-weight:600;color:var(--accent);margin-bottom:.6rem">כדי להגיע ל-${fmt(d.goal)} רווח החודש:</div>
+        <div style="display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid var(--border);font-size:.82rem">
+          <span style="color:var(--muted)">מחזור נדרש</span>
+          <strong>${fmt(requiredTurnover)}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid var(--border);font-size:.82rem">
+          <span style="color:var(--muted)">מחזור בפועל כרגע</span>
+          <span>${fmt(d.grossRev)}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:.3rem 0;font-size:.82rem">
+          <span style="color:var(--muted)">נדרש עוד</span>
+          <strong style="color:var(--red)">${fmt(extraRevNeeded)}</strong>
+        </div>
+      </div>
+
+      <!-- תוכנית מכירות לפי מוצר -->
+      ${productPlan.length ? `
+      <div style="margin-bottom:.85rem">
+        <div style="font-size:.76rem;font-weight:600;color:var(--text);margin-bottom:.5rem">📋 כמה צריך למכור מכל שירות:</div>
+        ${productPlan.map(p => `
+          <div style="background:${p.stillNeeded<=0?'rgba(22,163,74,.05)':'rgba(15,31,78,.03)'};border:1px solid ${p.stillNeeded<=0?'rgba(22,163,74,.2)':'var(--border)'};border-radius:.6rem;padding:.65rem .85rem;margin-bottom:.4rem">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.25rem">
+              <span style="font-size:.82rem;font-weight:600">${escHtml(p.name)}</span>
+              <span style="font-size:.78rem;color:var(--muted)">× ${fmt(p.price)}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)">
+              <span>סה״כ נדרש: <strong style="color:var(--text)">${p.totalNeeded} יח׳</strong></span>
+              <span>כבר נמכר: <strong style="color:var(--green)">${p.alreadySold}</strong></span>
+              ${p.stillNeeded>0
+                ? `<span>נותר: <strong style="color:var(--red)">${p.stillNeeded}</strong> · <strong style="color:var(--gold)">${p.perDay}/יום</strong></span>`
+                : `<span style="color:var(--green);font-weight:600">הושלם ✓</span>`}
+            </div>
+          </div>`).join('')}
+      </div>` : ''}
+
+      <!-- המלצה -->
+      <div style="background:var(--gold-dim);border:1px solid var(--gold-border);border-radius:.65rem;padding:.7rem .9rem;font-size:.78rem;color:var(--muted);line-height:1.6">
+        💡 <strong style="color:var(--gold-light)">המלצה:</strong>
+        ${daysLeft <= 0
+          ? 'החודש הסתיים. עדכן נתונים לחודש הבא.'
+          : productPlan.length > 0
+            ? `כדי לעמוד ביעד — שאף ל-<strong style="color:var(--text)">${productPlan.map(p=>p.perDay+' '+escHtml(p.name)).join(' · ')}</strong> ביום`
+            : `נדרש עוד ${fmt(extraRevNeeded)} מחזור ב-${daysLeft} הימים הנותרים`}
+      </div>`
+  }
+
+  function buildPathsToGoal(d) {
+    const gap = d.goal - d.netProfit   // how much more net profit needed
+    if (gap <= 0) return []
+    const paths = []
+
+    // Path 1: Increase revenue
+    const revRate = d.grossRev > 0 ? d.netProfit / d.grossRev : 0.4
+    const extraRev = revRate > 0.01 ? gap / revRate : gap * 2.5
+    const pctIncrease = d.grossRev > 0 ? Math.round((extraRev / d.grossRev) * 100) : 0
+    const r0extra = d.revenues.length > 0 && d.grossRev > 0
+      ? Math.ceil(d.revenues[0].quantity * (d.grossRev + extraRev) / d.grossRev) + ' יח׳ של ' + escHtml(d.revenues[0].name)
+      : ''
+    paths.push({
+      title: 'הגדל מחזור',
+      detail: 'מחזור נדרש',
+      value: fmt(d.grossRev + extraRev),
+      extra: `+${pctIncrease}% ממחזור נוכחי (${fmt(d.grossRev)})${r0extra ? ' · ' + r0extra : ''}`
+    })
+
+    // Path 2: Cut expenses
+    const expCut = Math.min(gap, d.totalExp * 0.9)
+    const expPct = d.totalExp > 0 ? Math.round((expCut / d.totalExp) * 100) : 0
+    paths.push({
+      title: 'הפחת הוצאות',
+      detail: 'חיסכון בהוצאות',
+      value: fmt(expCut),
+      extra: `${expPct}% מההוצאות הנוכחיות (${fmt(d.totalExp)}) · הוצאות חדשות: ${fmt(d.totalExp - expCut)}`
+    })
+
+    // Path 3: Both
+    const halfGap = gap / 2
+    const halfRev = revRate > 0.01 ? halfGap / revRate : halfGap * 2.5
+    const halfExp = Math.min(halfGap, d.totalExp * 0.5)
+    paths.push({
+      title: 'שילוב — מחזור + הוצאות',
+      detail: 'מחזור + קיצוץ הוצאות',
+      value: `${fmt(d.grossRev + halfRev)} + ${fmt(halfExp)} חיסכון`,
+      extra: `+${d.grossRev>0?Math.round((halfRev/d.grossRev)*100):0}% מחזור · ${d.totalExp>0?Math.round((halfExp/d.totalExp)*100):0}% פחות הוצאות`
+    })
+    return paths
+  }
+
+  // ─── MANUAL SIMULATOR ───
+  function runSimulator() {
+    const target = parseFloat(document.getElementById('sim-target').value)
+    const el     = document.getElementById('sim-result')
+    if (!target || target <= 0 || !_rd.biz) { el.innerHTML = ''; return }
+    const d = _rd
+    const taxRate  = d.grossRev > 0 ? d.taxes / d.grossRev : 0.28
+    const revRate  = d.grossRev > 0 ? d.netProfit / d.grossRev : 0.4
+    const reqRev   = revRate > 0.01 ? (target + d.totalExp * revRate) / revRate : target * 2.5
+    const delta    = reqRev - d.grossRev
+    const dColor   = delta <= 0 ? 'var(--green)' : 'var(--gold-light)'
+    const dText    = delta <= 0 ? 'המחזור הנוכחי מספיק ✅' : `+${fmt(delta)} מעל המחזור הנוכחי`
+    const unitsRows= d.revenues.map(r=>{
+      const n = d.grossRev>0?Math.ceil(r.quantity*reqRev/d.grossRev):'—'
+      return `<div style="display:flex;justify-content:space-between;padding:.28rem 0;border-bottom:1px solid var(--border);font-size:.78rem">
+        <span style="color:var(--muted)">${escHtml(r.name)}</span>
+        <span style="font-weight:600">${n} יח׳</span>
+      </div>`
+    }).join('')
+    el.innerHTML = `
+      <div class="sim-card">
+        <div class="sim-row"><span class="sim-label">מחזור נדרש</span><span class="sim-value">${fmt(reqRev)}</span></div>
+        <div class="sim-row"><span class="sim-label">פער ממחזור נוכחי</span><span class="sim-value" style="color:${dColor}">${dText}</span></div>
+        ${unitsRows?`<div style="margin-top:.5rem;padding-top:.4rem;border-top:1px solid rgba(59,130,246,.2)"><div style="font-size:.62rem;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.35rem">עסקאות נדרשות</div>${unitsRows}</div>`:''}
+      </div>`
+  }
+
+  // ─── ANNUAL PLAN ───
+  const HEBREW_MONTHS = {
+    0:  { he: 'טבת / שבט',   holidays: [] },
+    1:  { he: 'שבט / אדר',   holidays: ['פורים (מרץ)'] },
+    2:  { he: 'אדר / ניסן',  holidays: ['פסח', 'חג האביב'], slow: true },
+    3:  { he: 'ניסן / אייר', holidays: ['יום הזיכרון', 'יום העצמאות', 'לג בעומר'] },
+    4:  { he: 'אייר / סיון', holidays: ['שבועות'], slow: false },
+    5:  { he: 'סיון / תמוז', holidays: [] },
+    6:  { he: 'תמוז / אב',   holidays: [], slow: false },
+    7:  { he: 'אב / אלול',   holidays: ['ראש השנה (ספטמבר)'], slow: true },
+    8:  { he: 'אלול / תשרי', holidays: ['ראש השנה', 'יום כיפור', 'סוכות'], slow: true },
+    9:  { he: 'תשרי / חשון', holidays: ['שמחת תורה'], slow: false },
+    10: { he: 'חשון / כסלו', holidays: ['חנוכה'] },
+    11: { he: 'כסלו / טבת',  holidays: ['חנוכה'] },
+  }
+
+  // Month difficulty multiplier (1 = normal, <1 = slow, >1 = busy)
+  const MONTH_MULT = [1, 1, 0.75, 0.85, 1, 1.05, 1.1, 0.8, 0.65, 1.1, 1, 0.95]
+
+  function renderAnnualPlan() {
+    const el = document.getElementById('pane-annual')
+    if (!el || !_rd.biz) return
+    const d   = _rd
+    const now = new Date()
+    const curMonth = now.getMonth()
+    // Estimate months elapsed YTD revenue (rough: current month * monthly avg)
+    const ytdMonths   = curMonth + 1
+    const ytdRevEst   = d.grossRev * ytdMonths
+    const annualGoal  = (d.goal || 0) * 12
+    const annualRev   = d.grossRev * 12
+    const annualSalary= d.salary * 12
+    const annualRevReq= d.required * 12
+    const ytdPct      = annualRevReq > 0 ? Math.min(100, Math.round((ytdRevEst / annualRevReq) * 100)) : 0
+
+    const months = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר']
+
+    const monthsGrid = months.map((m, i) => {
+      const mult     = MONTH_MULT[i]
+      const adjRev   = d.required * mult
+      const adjProfit= adjRev * (d.grossRev > 0 ? d.netProfit / d.grossRev : 0.4)
+      const hInfo    = HEBREW_MONTHS[i]
+      const isCurrent= i === now.getMonth()
+      const isSlow   = mult < 0.85
+      const cellClass= isCurrent ? 'month-cell month-cell--current' : (hInfo.holidays.length > 0 ? 'month-cell month-cell--holiday' : 'month-cell')
+      // Load saved transactions for this month
+      const txKey = `tx_${_rd.userId||''}_${now.getFullYear()}_${i}`
+      const txArr = JSON.parse(localStorage.getItem(txKey) || '[]')
+      const txTotal = txArr.reduce((s,t) => s + (parseFloat(t.amt)||0), 0)
+      const fillPct  = Math.min(100, Math.round(mult * 100))
+
+      const adjProfitFmt = d.grossRev > 0 ? fmt(adjProfit) : '—'
+      const txPct = adjRev > 0 ? Math.min(100, Math.round((txTotal/adjRev)*100)) : 0
+      return `
+        <div class="${cellClass}" onclick="openMonthCalendar(${i},${now.getFullYear()},'${m}')" style="cursor:pointer">
+          ${isCurrent ? '<div class="month-badge">עכשיו</div>' : ''}
+          <div class="month-name">${m}</div>
+          <div class="month-hebrew">${hInfo.he}</div>
+          <div class="month-rev-bar"><div class="month-rev-fill" style="width:${fillPct}%;background:${isSlow?'#f87171':isCurrent?'#e8c97a':'#3b82f6'}"></div></div>
+          <div style="font-size:.7rem;font-weight:600;color:${isSlow?'var(--red)':isCurrent?'var(--gold-light)':'var(--text)'};margin:.3rem 0">${fmt(adjRev)}</div>
+          <div class="month-target" style="color:var(--dim)">
+            רווח: ${adjProfitFmt}${isSlow?' · ⚠️':''}
+          </div>
+          ${txTotal>0?`<div style="font-size:.6rem;color:var(--green);margin-top:.2rem">₪${Math.round(txTotal).toLocaleString()} נרשם (${txPct}%)</div>`:''}
+          ${hInfo.holidays.length > 0 ? `<div class="month-holidays">🗓 ${hInfo.holidays[0]}</div>` : ''}
+          <div style="font-size:.58rem;color:var(--dim);margin-top:.3rem;text-align:center">לחץ להוסיף עסקאות</div>
+        </div>`
+    }).join('')
+
+    el.innerHTML = `
+      <div class="annual-stat-row">
+        <div class="annual-stat">
+          <div class="annual-stat-label">יעד רווח שנתי</div>
+          <div class="annual-stat-value" style="color:var(--gold-light)">${fmt(annualGoal)}</div>
+        </div>
+        <div class="annual-stat">
+          <div class="annual-stat-label">מחזור שנתי נדרש</div>
+          <div class="annual-stat-value">${fmt(annualRevReq)}</div>
+        </div>
+        <div class="annual-stat">
+          <div class="annual-stat-label">מחזור שנתי בקצב הנוכחי</div>
+          <div class="annual-stat-value" style="color:var(--accent)">${fmt(annualRev)}</div>
+        </div>
+        <div class="annual-stat">
+          <div class="annual-stat-label">הכנסה אישית שנתית</div>
+          <div class="annual-stat-value" style="color:var(--green)">${fmt(annualSalary)}</div>
+        </div>
+      </div>
+      <div class="section-card" style="margin-bottom:1.25rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">
+          <div class="section-label" style="margin-bottom:0">📈 קצב שנתי — עד ${months[curMonth]}</div>
+          <div style="font-size:.82rem;font-weight:700;color:${ytdPct>=100?'var(--green)':ytdPct>=75?'var(--gold-light)':'var(--muted)'}">${ytdPct}% מהיעד השנתי</div>
+        </div>
+        <div style="height:8px;border-radius:99px;background:rgba(255,255,255,.07);margin-bottom:.5rem">
+          <div style="height:100%;width:${ytdPct}%;background:${ytdPct>=100?'var(--green)':ytdPct>=75?'var(--gold)':'var(--accent)'};border-radius:99px;transition:width .6s var(--ease)"></div>
+        </div>
+        <div style="font-size:.72rem;color:var(--dim)">הכנסה מצטברת משוערת (${ytdMonths} חודשים): ${fmt(ytdRevEst)} · יעד שנתי: ${fmt(annualRevReq)}</div>
+      </div>
+
+      <div class="section-card" style="margin-bottom:1.25rem">
+        <div class="section-label" style="margin-bottom:.6rem">📊 תחזית חודשית — מותאמת לוח שנה עברי</div>
+        <div style="font-size:.76rem;color:var(--muted);margin-bottom:1rem">
+          מחושב לפי תנועה עסקית ממוצעת בכל חודש, עם התחשבות בחגים ועונות רגישות.
+          חודשים באדום = צפי פעילות נמוכה — מומלץ להגדיל מחזור בחודשים שלפניהם.
+        </div>
+        <div class="months-grid">${monthsGrid}</div>
+      </div>
+
+      <div class="two-col">
+        <div class="section-card">
+          <div class="section-label">💡 המלצות לתכנון שנתי</div>
+          <div style="font-size:.82rem;color:var(--muted);line-height:1.8">
+            <div style="margin-bottom:.5rem">📅 <strong style="color:var(--text)">ספטמבר-אוקטובר:</strong> חגי תשרי — פעילות ירידה ב-35%. אחסן מזומן מאוגוסט.</div>
+            <div style="margin-bottom:.5rem">🌱 <strong style="color:var(--text)">מרץ-אפריל:</strong> פסח — ירידה ב-25%. השלם עסקאות בפברואר.</div>
+            <div style="margin-bottom:.5rem">🚀 <strong style="color:var(--text)">יוני-יולי:</strong> עונת עבודה חזקה — דחוף לסגור עסקאות גדולות.</div>
+            <div>💰 <strong style="color:var(--text)">קצב חיסכון:</strong> בחודשים חזקים חסוך 15-20% מהרווח לכיסוי חודשים חלשים.</div>
+          </div>
+        </div>
+        <div class="section-card">
+          <div class="section-label">🗺 מפת פעולה שנתית</div>
+          ${buildAnnualRoadmap(d)}
+        </div>
+      </div>`
+  }
+
+  function buildAnnualRoadmap(d) {
+    const rows = [
+      { q:'Q1 (ינואר-מרץ)',  focus:'בנה את המנוע — לקוחות חדשים, חוזים שנתיים', color:'var(--accent)' },
+      { q:'Q2 (אפריל-יוני)', focus:'לאחר פסח — דחיפה מכירתית, גביית חוב ישן', color:'var(--green)' },
+      { q:'Q3 (יולי-ספטמבר)', focus:'עונה חזקה + הכנה לחגים — מזומן בצד', color:'var(--gold-light)' },
+      { q:'Q4 (אוקטובר-דצמבר)', focus:'חגים → סיום שנה → הגשת דוח לרו״ח', color:'#fb923c' },
+    ]
+    return rows.map(r=>`
+      <div style="display:flex;align-items:flex-start;gap:.75rem;padding:.55rem 0;border-bottom:1px solid var(--border)">
+        <div style="font-size:.72rem;font-weight:600;color:${r.color};white-space:nowrap;padding-top:.1rem">${r.q}</div>
+        <div style="font-size:.76rem;color:var(--muted);line-height:1.55">${r.focus}</div>
+      </div>`).join('')
+  }
+
+  // ─── VAT LIST ───
+  // Maps keywords in expense names → deductible % and category label
+  const VAT_RULES = [
+    { keys: ['מחשב','לפטופ','laptop','מסך','מקלדת','עכבר','אוזניות','טלפון','סמארטפון','אייפד','ipad','iphone','אנדרואיד','אלקטרוניקה','ציוד','אביזר'], pct: '100%', cat: 'ציוד טכנולוגי' },
+    { keys: ['שיווק','פרסום','פייסבוק','אינסטגרם','גוגל','קמפיין','ads','ממומן','סושיאל','תוכן','קריאייטיב'], pct: '100%', cat: 'שיווק ופרסום' },
+    { keys: ['עו"ד','עורך דין','רו"ח','רואה חשבון','יועץ','ייעוץ','משפטי','חשבונאות','בוקקיפר','שכר טרחה'], pct: '100%', cat: 'שירותים מקצועיים' },
+    { keys: ['משרד','שכירות','שכר דירה','סטודיו','מגרש','חנות','חלל עבודה','coworking'], pct: '100%', cat: 'שכירות עסקית' },
+    { keys: ['חשמל','אינטרנט','סלולר','טלפון','תקשורת','וואלה','בזק','פרטנר','סלקום','הוט'], pct: '100%', cat: 'תקשורת ואנרגיה' },
+    { keys: ['הכשרה','קורס','לימוד','סמינר','כנס','ספר מקצועי','הדרכה','השתלמות','אקדמיה'], pct: '100%', cat: 'השכלה מקצועית' },
+    { keys: ['ביטוח','ביטוח עסקי','ביטוח מקצועי','ביטוח אחריות'], pct: '100%', cat: 'ביטוח עסקי' },
+    { keys: ['תוכנה','software','מנוי','subscription','adobe','canva','notion','slack','zoom','dropbox','אפליקציה','ענן','cloud'], pct: '100%', cat: 'תוכנות ומנויים' },
+    { keys: ['רכב','מכונית','דלק','תדלוק','חניה','טסט','ביטוח רכב','ליסינג','קילומטר'], pct: '2/3', cat: 'רכב פרטי לעסק' },
+    { keys: ['ארוחה','מסעדה','קפה','אוכל','כיבוד','אירוח','פגישה'], pct: '50%', cat: 'אירוח עסקי' },
+  ]
+
+  function matchVatRule(expenseName) {
+    const n = expenseName.toLowerCase()
+    for (const rule of VAT_RULES) {
+      if (rule.keys.some(k => n.includes(k.toLowerCase()))) return rule
+    }
+    return null
+  }
+
+  function renderVatList(biz) {
+    const el = document.getElementById('vat-list')
+    if (!el) return
+    if (biz === 'exempt') {
+      el.innerHTML = `<div style="font-size:.82rem;color:var(--muted);line-height:1.7">כעוסק פטור, אינך גובה מע״מ ולכן <strong style="color:var(--text)">אינך יכול לנכות מע״מ</strong> על הוצאותיך. כשתגיע לתקרת ₪120,000 שנתית — שקול מעבר לעוסק מורשה.</div>`
+      return
+    }
+
+    const expenses = _rd.expenses || []
+
+    if (!expenses.length) {
+      // No expenses yet — show generic list
+      const generic = [
+        { name:'ציוד ואביזרים משרדיים', pct:'100%' },
+        { name:'מחשבים, טלפונים ואלקטרוניקה', pct:'100%' },
+        { name:'שיווק, פרסום ורשתות חברתיות', pct:'100%' },
+        { name:'שירותים מקצועיים (עו״ד, רו״ח, יועץ)', pct:'100%' },
+        { name:'שכירות משרד / סטודיו', pct:'100%' },
+        { name:'הכשרות ולימוד מקצועי', pct:'100%' },
+        { name:'רכב פרטי לצרכי עסק', pct:'2/3' },
+        { name:'אירוח עסקי', pct:'50%' },
+      ]
+      el.innerHTML = `
+        <div style="font-size:.72rem;color:var(--dim);margin-bottom:.65rem">הוסף הוצאות כדי לראות אילו מהן מוכרות לניכוי מע״מ</div>
+        ${generic.map(i=>`<div class="vat-item"><span class="vat-check">✓</span><span style="flex:1">${i.name}</span><span class="vat-pct">${i.pct}</span></div>`).join('')}
+        <div style="margin-top:.65rem;font-size:.7rem;color:var(--dim)">* למידע בלבד — יש לאמת מול רואה חשבון.</div>`
+      return
+    }
+
+    // Analyze actual expenses
+    const matched = [], unmatched = []
+    expenses.forEach(exp => {
+      const rule = matchVatRule(exp.name)
+      const net = exp.includes_vat ? exp.amount / 1.18 : exp.amount
+      if (rule) matched.push({ exp, rule, net })
+      else unmatched.push({ exp, net })
+    })
+
+    const totalDeductible = matched.reduce((s, m) => s + m.net, 0)
+    const totalVatDeductible = matched.reduce((s, m) => {
+      const pctNum = m.rule.pct === '2/3' ? 2/3 : m.rule.pct === '50%' ? 0.5 : 1
+      return s + (m.net * 0.18 * pctNum)
+    }, 0)
+
+    el.innerHTML = `
+      <div style="background:rgba(22,163,74,.06);border:1px solid rgba(22,163,74,.2);border-radius:.65rem;padding:.65rem .85rem;margin-bottom:.85rem;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:.72rem;color:var(--muted);margin-bottom:.15rem">מע״מ שניתן לנכות</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--green)">${fmt(totalVatDeductible)}</div>
+        </div>
+        <div style="text-align:left">
+          <div style="font-size:.72rem;color:var(--muted);margin-bottom:.15rem">הוצאות מוכרות (סה״כ)</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--text)">${fmt(totalDeductible)}</div>
+        </div>
+      </div>
+
+      ${matched.length ? `
+      <div style="font-size:.72rem;font-weight:600;color:var(--green);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.06em">✓ הוצאות מוכרות מההוצאות שלך</div>
+      ${matched.map(m => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:.38rem .5rem;background:rgba(22,163,74,.05);border:1px solid rgba(22,163,74,.15);border-radius:.45rem;margin-bottom:.3rem">
+          <div>
+            <span style="font-size:.8rem;font-weight:500;color:var(--text)">${escHtml(m.exp.name)}</span>
+            <span style="font-size:.65rem;color:var(--muted);margin-right:.4rem">${m.rule.cat}</span>
+          </div>
+          <div style="text-align:left;white-space:nowrap">
+            <span style="font-size:.78rem;font-weight:600;color:var(--text);direction:ltr">${fmt(m.net)}</span>
+            <span style="font-size:.7rem;color:var(--green);margin-right:.35rem;font-weight:600"> · ניכוי ${m.rule.pct}</span>
+          </div>
+        </div>`).join('')}` : ''}
+
+      ${unmatched.length ? `
+      <div style="font-size:.72rem;font-weight:600;color:var(--muted);margin-top:.75rem;margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.06em">— לא זוהו כהוצאה מוכרת</div>
+      ${unmatched.map(m => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:.32rem .5rem;background:rgba(15,31,78,.03);border-radius:.45rem;margin-bottom:.25rem;opacity:.7">
+          <span style="font-size:.78rem;color:var(--muted)">${escHtml(m.exp.name)}</span>
+          <span style="font-size:.75rem;direction:ltr;color:var(--dim)">${fmt(m.net)}</span>
+        </div>`).join('')}
+      <div style="font-size:.68rem;color:var(--dim);margin-top:.4rem">הוצאות אלו לא זוהו אוטומטית — בדוק מול רו״ח</div>` : ''}
+
+      <div style="margin-top:.75rem;font-size:.68rem;color:var(--dim)">* זיהוי אוטומטי בלבד — יש לאמת מול רואה חשבון.</div>`
+  }
+
+  // ─── INCOME TAB ───
+  function populateIncomeTab(revenues) {
+    const list = document.getElementById('income-tab-list')
+    list.innerHTML = ''
+    if (revenues.length) revenues.forEach(r => addIncomeTabRow(r.name, r.price, r.quantity))
+    else addIncomeTabRow()
+    renderSoldProgress(revenues)
+  }
+
+  function renderSoldProgress(revenues) {
+    if (!revenues || !revenues.length) return
+    const card = document.getElementById('sold-progress-card')
+    const body = document.getElementById('sold-progress-body')
+    if (!card || !body) return
+    const uid = state.user?.id || ''
+    const ym  = new Date().toISOString().slice(0,7)
+    let hasData = false
+    let totalTarget = 0, totalSold = 0
+
+    const rows = revenues.map(r => {
+      const key  = `sold_${uid}_${ym}_${r.name}`
+      const sold = parseInt(localStorage.getItem(key)) || 0
+      const rem  = Math.max(0, r.quantity - sold)
+      const pct  = r.quantity ? Math.min(100, Math.round(sold / r.quantity * 100)) : 0
+      if (sold > 0 || r.quantity > 0) hasData = true
+      totalTarget += r.quantity
+      totalSold   += sold
+      return `<div style="margin-bottom:.75rem">
+        <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:.25rem">
+          <span style="color:var(--text);font-weight:500">${escHtml(r.name)}</span>
+          <span style="color:var(--muted)">${sold}/${r.quantity} | ${rem<=0?'<span style="color:var(--green);font-weight:600">הושלם ✓</span>':'<span style="color:var(--red);font-weight:600">נותר '+rem+'</span>'}</span>
+        </div>
+        <div style="height:6px;background:rgba(15,31,78,.08);border-radius:99px">
+          <div style="height:100%;width:${pct}%;background:${pct>=100?'var(--green)':'var(--accent)'};border-radius:99px;transition:width .5s"></div>
+        </div>
+      </div>`
+    }).join('')
+
+    const totalRem = Math.max(0, totalTarget - totalSold)
+    const totalPct = totalTarget ? Math.min(100, Math.round(totalSold/totalTarget*100)) : 0
+
+    body.innerHTML = rows + `<div style="border-top:1px solid var(--border);padding-top:.6rem;margin-top:.25rem;display:flex;justify-content:space-between;font-size:.82rem">
+      <span style="color:var(--muted);font-weight:500">סה״כ</span>
+      <span style="font-weight:700;color:${totalRem<=0?'var(--green)':'var(--text)'}">${totalSold}/${totalTarget} (${totalPct}%)</span>
+    </div>`
+    card.style.display = hasData ? 'block' : 'none'
+  }
+
+  function addIncomeTabRow(name='', price='', qty=1) {
+    const row = document.createElement('div')
+    row.className = 'item-row item-row--rev'
+    row.style.cssText = 'grid-template-columns:1fr 90px 60px 48px auto;gap:.45rem;align-items:center'
+    row.dataset.itemName = name
+    row.innerHTML = `
+      <input type="text" class="rev-name" placeholder="שם השירות / מוצר" value="${escHtml(name)}" style="font-size:.85rem"/>
+      <input type="number" class="num-input rev-price" placeholder="מחיר ₪" value="${price}" min="0" style="text-align:left;direction:ltr"/>
+      <input type="number" class="qty-input rev-qty" placeholder="יעד" value="${qty}" min="1" title="יעד כמות חודשי"/>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:.1rem" title="תשלומים">
+        <span style="font-size:.55rem;color:var(--dim)">תשל׳</span>
+        <input type="number" class="inst-input" min="1" max="36" value="1"
+          style="width:36px;background:rgba(15,31,78,.05);border:1px solid var(--border);border-radius:.35rem;padding:.1rem .2rem;font-size:.75rem;text-align:center;font-family:var(--font);color:var(--text)"
+          onchange="saveInstallments(this.closest('.item-row'))"/>
+      </div>
+      <button class="btn btn--danger" onclick="this.closest('.item-row').remove()">✕</button>`
+    document.getElementById('income-tab-list').appendChild(row)
+  }
+
+  function renderMonthlySales(revenues) {
+    const el = document.getElementById('monthly-sales-body')
+    if (!el) return
+    if (!revenues || !revenues.length) {
+      el.innerHTML = '<div style="font-size:.82rem;color:var(--dim);text-align:center;padding:1rem">הוסף מוצרים בקטלוג כדי לעקוב אחרי המכירות</div>'
+      return
+    }
+    const uid = state.user?.id || ''
+    const ym  = new Date().toISOString().slice(0,7)
+    el.innerHTML = revenues.map(r => {
+      const key  = `sold_${uid}_${ym}_${r.name}`
+      const sold = parseInt(localStorage.getItem(key)) || 0
+      const pct  = r.quantity > 0 ? Math.min(100, Math.round(sold / r.quantity * 100)) : 0
+      const rem  = Math.max(0, r.quantity - sold)
+      const done = rem <= 0
+      return `<div style="padding:.7rem 0;border-bottom:1px solid var(--border)" data-name="${escHtml(r.name)}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.35rem">
+          <span style="font-size:.85rem;font-weight:600;color:var(--text)">${escHtml(r.name)}</span>
+          <span style="font-size:.8rem;color:var(--muted)">${fmt(r.price)} × יעד ${r.quantity}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:.65rem;margin-bottom:.35rem">
+          <button onclick="changeSold('${escHtml(r.name)}',-1)" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:transparent;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted)">−</button>
+          <span style="font-size:1.1rem;font-weight:700;color:var(--text);min-width:28px;text-align:center">${sold}</span>
+          <button onclick="changeSold('${escHtml(r.name)}',1)" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--gold-border);background:var(--gold-dim);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--gold)">+</button>
+          <div style="flex:1;height:6px;background:rgba(15,31,78,.08);border-radius:99px">
+            <div style="height:100%;width:${pct}%;background:${done?'var(--green)':'var(--accent)'};border-radius:99px;transition:width .4s"></div>
+          </div>
+          <span style="font-size:.78rem;font-weight:600;color:${done?'var(--green)':'var(--red)'}">
+            ${done ? '✓ הושלם' : rem+' נותר'}
+          </span>
+        </div>
+        <div style="font-size:.75rem;color:var(--muted)">
+          הכנסה עד כה: <strong style="color:var(--green)">${fmt(sold * r.price)}</strong>
+          ${done ? '' : ` · פוטנציאל: <strong>${fmt(rem * r.price)}</strong>`}
+        </div>
+      </div>`
+    }).join('')
+  }
+
+  function changeSold(name, delta) {
+    const uid = state.user?.id || ''
+    const ym  = new Date().toISOString().slice(0,7)
+    const key = `sold_${uid}_${ym}_${name}`
+    const cur = parseInt(localStorage.getItem(key)) || 0
+    localStorage.setItem(key, Math.max(0, cur + delta))
+    renderMonthlySales(_rd.revenues || [])
+    renderSoldProgress(_rd.revenues || [])
+    renderAutoSim()
+  }
+
+  function saveInstallments(row) {
+    const uid  = state.user?.id || ''
+    const name = row.dataset.itemName || row.querySelector('.rev-name')?.value || ''
+    const inst = parseInt(row.querySelector('.inst-input')?.value) || 1
+    if (name) localStorage.setItem(`inst_${uid}_${name}`, inst)
+  }
+
+  function updateSoldCount(row, delta) {
+    const uid  = state.user?.id || ''
+    const ym   = new Date().toISOString().slice(0,7)
+    const name = row.dataset.itemName || row.querySelector('.rev-name')?.value || ''
+    const key  = `sold_${uid}_${ym}_${name}`
+    const cur  = parseInt(localStorage.getItem(key)) || 0
+    const next = Math.max(0, cur + delta)
+    localStorage.setItem(key, next)
+    const soldEl = row.querySelector('.sold-count')
+    if (soldEl) soldEl.textContent = next
+    updateSoldDisplay(row)
+  }
+
+  function updateSoldDisplay(row) {
+    const uid  = state.user?.id || ''
+    const ym   = new Date().toISOString().slice(0,7)
+    const name = row.dataset.itemName || row.querySelector('.rev-name')?.value || ''
+    const key  = `sold_${uid}_${ym}_${name}`
+    const sold = parseInt(localStorage.getItem(key)) || 0
+    const qty  = parseFloat(row.querySelector('.rev-qty')?.value) || 0
+    const rem  = Math.max(0, qty - sold)
+    const remEl= row.querySelector('.sold-remaining')
+    if (remEl) {
+      remEl.textContent = rem <= 0 ? '✓' : rem + ' נותר'
+      remEl.style.color = rem <= 0 ? 'var(--green)' : 'var(--red)'
+    }
+  }
+
+  async function saveIncomeTab() {
+    const rows  = [...document.querySelectorAll('#income-tab-list .item-row')]
+    const items = []
+    for (const row of rows) {
+      const name  = row.querySelector('.rev-name').value.trim()
+      const price = parseFloat(row.querySelector('.rev-price').value)
+      const qty   = parseFloat(row.querySelector('.rev-qty').value) || 1
+      if (name && price > 0) items.push({ user_id: state.user.id, name, price, quantity: qty })
+    }
+    await sb.from('revenue_items').delete().eq('user_id', state.user.id)
+    if (items.length) await sb.from('revenue_items').insert(items)
+    await loadAndShowDash()
+  }
+
+  // ─── EXPENSES TAB ───
+  function populateExpensesTab(expenses) {
+    const list = document.getElementById('expenses-tab-list')
+    list.innerHTML = ''
+    if (expenses.length) expenses.forEach(e => addExpensesTabRow(e.name, e.amount, e.includes_vat))
+    else addExpensesTabRow()
+  }
+
+  function addExpensesTabRow(name='', amount='', hasVat=false) {
+    const row = document.createElement('div')
+    row.className = 'item-row item-row--exp'
+    row.innerHTML = `
+      <input type="text"   class="exp-name"   placeholder="שם ההוצאה" value="${escHtml(name)}" />
+      <div class="item-divider"></div>
+      <input type="number" class="num-input exp-amount" placeholder="סכום ₪" value="${amount}" min="0" />
+      <label class="vat-toggle">
+        <div class="toggle-sw ${hasVat?'on':''}" onclick="this.classList.toggle('on')"></div>
+        מע״מ
+      </label>
+      <button class="btn btn--danger" onclick="this.closest('.item-row').remove()">✕</button>`
+    document.getElementById('expenses-tab-list').appendChild(row)
+  }
+
+  async function saveExpensesTab() {
+    const rows  = [...document.querySelectorAll('#expenses-tab-list .item-row')]
+    const items = []
+    for (const row of rows) {
+      const name   = row.querySelector('.exp-name').value.trim()
+      const amount = parseFloat(row.querySelector('.exp-amount').value)
+      const hasVat = row.querySelector('.toggle-sw').classList.contains('on')
+      if (name && amount > 0) items.push({ user_id: state.user.id, name, amount, includes_vat: hasVat })
+    }
+    await sb.from('expenses').delete().eq('user_id', state.user.id)
+    if (items.length) await sb.from('expenses').insert(items)
+    await loadAndShowDash()
+  }
+
+  // ─── SETTINGS TAB ───
+  function populateSettingsTab(profile, goal) {
+    document.getElementById('set-name').value = profile.full_name || ''
+    document.getElementById('set-biz').value  = profile.business_name || ''
+    document.getElementById('set-goal').value = goal || ''
+    const map = { exempt:'set-bt-exempt', licensed:'set-bt-licensed', company:'set-bt-company' }
+    document.querySelectorAll('#pane-settings .biz-type-card').forEach(c=>c.classList.remove('selected'))
+    if (map[profile.business_type]) document.getElementById(map[profile.business_type])?.classList.add('selected')
+    loadExtendedSettings()
+    renderCustomAlerts()
+    applyStoredTheme()
+  }
+
+  async function saveSettings() {
+    clearMsg('settings')
+    const name = document.getElementById('set-name').value.trim()
+    const biz  = document.getElementById('set-biz').value.trim()
+    const goal = parseFloat(document.getElementById('set-goal').value)
+    if (!name || !biz) return showMsg('settings', 'נא למלא שם מלא ושם עסק')
+
+    // Save base profile
+    await sb.from('profiles').upsert({ id: state.user.id, full_name: name, business_name: biz, business_type: state.bizType || _rd.biz })
+    if (goal > 0) {
+      await sb.from('monthly_goals').delete().eq('user_id', state.user.id)
+      await sb.from('monthly_goals').insert({ user_id: state.user.id, target_profit: goal, month: new Date().toISOString().slice(0, 7) })
+    }
+
+    // Save extended settings to localStorage
+    const uid = state.user.id
+    const vatNum     = document.getElementById('set-vat-num')?.value.trim()
+    const vatFreq    = document.getElementById('set-vat-freq')?.value
+    const taxAdv     = document.getElementById('set-tax-advance')?.value
+    const taxYrStart = document.getElementById('set-tax-year-start')?.value
+    const exportFmt  = document.getElementById('set-export-fmt')?.value
+    const acctDay    = document.getElementById('set-accountant-day')?.value
+    const vatRem     = document.getElementById('set-vat-reminder')?.classList.contains('on')
+
+    if (vatNum)     localStorage.setItem(`np_vat_num_${uid}`, vatNum)
+    if (vatFreq)    localStorage.setItem(`np_vat_freq_${uid}`, vatFreq)
+    if (taxAdv)     localStorage.setItem(`np_tax_adv_${uid}`, taxAdv)
+    if (taxYrStart) localStorage.setItem(`np_tax_yr_${uid}`, taxYrStart)
+    if (exportFmt)  localStorage.setItem(`np_export_fmt_${uid}`, exportFmt)
+    if (acctDay)    localStorage.setItem(`np_acct_day_${uid}`, acctDay)
+    localStorage.setItem(`np_vat_rem_${uid}`, vatRem ? '1' : '0')
+
+    showMsg('settings', 'הגדרות נשמרו בהצלחה ✓', 'success')
+    await loadAndShowDash()
+  }
+
+  function loadExtendedSettings() {
+    const uid = state.user?.id
+    if (!uid) return
+    const get = k => localStorage.getItem(`np_${k}_${uid}`) || ''
+    const vatNum = document.getElementById('set-vat-num')
+    const vatFreq = document.getElementById('set-vat-freq')
+    const taxAdv = document.getElementById('set-tax-advance')
+    const taxYrStart = document.getElementById('set-tax-year-start')
+    const exportFmt = document.getElementById('set-export-fmt')
+    const acctDay = document.getElementById('set-accountant-day')
+    const vatRem = document.getElementById('set-vat-reminder')
+    const emailDisp = document.getElementById('set-email-display')
+
+    if (vatNum) vatNum.value = get('vat_num')
+    if (vatFreq && get('vat_freq')) vatFreq.value = get('vat_freq')
+    if (taxAdv) taxAdv.value = get('tax_adv') || '10'
+    if (taxYrStart && get('tax_yr')) taxYrStart.value = get('tax_yr')
+    if (exportFmt && get('export_fmt')) exportFmt.value = get('export_fmt')
+    if (acctDay) acctDay.value = get('acct_day')
+    if (vatRem && get('vat_rem') === '1') vatRem.classList.add('on')
+    if (emailDisp) emailDisp.value = state.user.email || ''
+  }
+
+  async function changePassword() {
+    const newPw  = document.getElementById('set-new-pw')?.value
+    const confPw = document.getElementById('set-confirm-pw')?.value
+    const msgEl  = document.getElementById('msg-password')
+    const show   = (t, type) => { if (msgEl) { msgEl.textContent = t; msgEl.className = `msg msg--${type} show` } }
+    if (!newPw || newPw.length < 6) return show('סיסמה חייבת להיות לפחות 6 תווים', 'error')
+    if (newPw !== confPw) return show('הסיסמאות אינן תואמות', 'error')
+    const { error } = await sb.auth.updateUser({ password: newPw })
+    if (error) return show('שגיאה: ' + error.message, 'error')
+    show('הסיסמה עודכנה בהצלחה ✓', 'success')
+    document.getElementById('set-new-pw').value = ''
+    document.getElementById('set-confirm-pw').value = ''
+  }
+
+  // ─── MONTH CALENDAR ───
+  function openMonthCalendar(monthIdx, year, monthName) {
+    const txKey = `tx_${_rd.userId||''}_${year}_${monthIdx}`
+    const txArr = JSON.parse(localStorage.getItem(txKey) || '[]')
+    const days  = new Date(year, monthIdx + 1, 0).getDate()
+    const firstDay = new Date(year, monthIdx, 1).getDay()
+    const firstDayRtl = (firstDay + 6) % 7
+    const dayNames = ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳']
+    let dayCells = dayNames.map(d=>`<div style="font-size:.6rem;color:var(--dim);text-align:center;padding:.15rem">${d}</div>`).join('')
+    for (let i=0; i<firstDayRtl; i++) dayCells += '<div></div>'
+    for (let d=1; d<=days; d++) {
+      const dayTx = txArr.filter(t => t.day === d)
+      const total = dayTx.reduce((s,t)=>s+(parseFloat(t.amt)||0),0)
+      const isToday = monthIdx===new Date().getMonth() && year===new Date().getFullYear() && d===new Date().getDate()
+      dayCells += `<div style="min-height:28px;border:1px solid var(--border);border-radius:.3rem;padding:.15rem;cursor:pointer;transition:background .15s;${isToday?'border-color:var(--gold);background:var(--gold-dim)':''}"
+        onclick="addDayTransaction(${monthIdx},${year},${d})"
+        title="לחץ להוסיף עסקה ליום ${d}">
+        <div style="font-size:.62rem;font-weight:${isToday?700:400};color:${isToday?'var(--gold)':'var(--muted)'};text-align:center">${d}</div>
+        ${total>0?`<div style="font-size:.55rem;color:var(--green);text-align:center;font-weight:600">₪${Math.round(total).toLocaleString()}</div>`:''}
+      </div>`
+    }
+    const txList = txArr.length ? txArr.map((t,idx)=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:.35rem .4rem;border-bottom:1px solid var(--border);font-size:.78rem">
+        <span style="color:var(--muted)">${t.day}/${monthIdx+1} · ${escHtml(t.desc||'עסקה')}</span>
+        <div style="display:flex;align-items:center;gap:.5rem">
+          <span style="font-weight:600;color:var(--green);direction:ltr">${fmt(t.amt||0)}</span>
+          <button onclick="removeTx(${monthIdx},${year},${idx})" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:.8rem;line-height:1">✕</button>
+        </div>
+      </div>`).join('') : '<div style="font-size:.78rem;color:var(--dim);text-align:center;padding:.75rem">לחץ על יום כדי להוסיף עסקה</div>'
+
+    const txTotal = txArr.reduce((s,t)=>s+(parseFloat(t.amt)||0),0)
+    const adjRev = _rd.required ? _rd.required * (MONTH_MULT[monthIdx]||1) : 0
+
+    showModal(`
+      <div style="font-size:1rem;font-weight:700;margin-bottom:.25rem">📅 ${monthName} ${year}</div>
+      <div style="font-size:.78rem;color:var(--muted);margin-bottom:1rem">לחץ על יום להוסיף עסקה שנסגרה</div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:.2rem;margin-bottom:1.1rem">${dayCells}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">
+        <div style="font-size:.76rem;font-weight:600">עסקאות שנרשמו</div>
+        ${txTotal>0?`<div style="font-size:.78rem;color:var(--green);font-weight:700">סה״כ: ${fmt(txTotal)} ${adjRev>0?'/ '+fmt(adjRev):''}</div>`:''}
+      </div>
+      <div style="max-height:200px;overflow-y:auto">${txList}</div>
+    `, true)
+  }
+
+  function addDayTransaction(monthIdx, year, day) {
+    const desc = prompt(`תיאור העסקה — ${day}/${monthIdx+1}/${year}:`, '')
+    if (desc === null) return
+    const amt = parseFloat(prompt('סכום העסקה (₪):', '') || '0')
+    if (!amt || amt <= 0) return
+    const txKey = `tx_${_rd.userId||''}_${year}_${monthIdx}`
+    const txArr = JSON.parse(localStorage.getItem(txKey) || '[]')
+    txArr.push({ day, desc: desc.trim() || 'עסקה', amt })
+    localStorage.setItem(txKey, JSON.stringify(txArr))
+    closeModal()
+    openMonthCalendar(monthIdx, year, ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'][monthIdx])
+  }
+
+  function removeTx(monthIdx, year, idx) {
+    const txKey = `tx_${_rd.userId||''}_${year}_${monthIdx}`
+    const txArr = JSON.parse(localStorage.getItem(txKey) || '[]')
+    txArr.splice(idx, 1)
+    localStorage.setItem(txKey, JSON.stringify(txArr))
+    closeModal()
+    openMonthCalendar(monthIdx, year, ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'][monthIdx])
+  }
+
+  // ─── GENERIC MODAL ───
+  let _modalOnClose = null
+  function showModal(html, withClose = true) {
+    let overlay = document.getElementById('generic-modal-overlay')
+    if (!overlay) {
+      overlay = document.createElement('div')
+      overlay.id = 'generic-modal-overlay'
+      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,31,78,.55);z-index:300;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)'
+      overlay.onclick = e => { if (e.target === overlay) closeModal() }
+      document.body.appendChild(overlay)
+    }
+    overlay.innerHTML = `<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;max-width:560px;width:92%;max-height:85vh;overflow-y:auto;box-shadow:0 12px 48px rgba(15,31,78,.18)">
+      ${withClose?`<div style="display:flex;justify-content:flex-end;margin-bottom:.65rem"><button onclick="closeModal()" style="background:none;border:none;font-size:1.1rem;cursor:pointer;color:var(--muted)">✕</button></div>`:''}
+      ${html}
+    </div>`
+    overlay.style.display = 'flex'
+  }
+  function closeModal() {
+    const el = document.getElementById('generic-modal-overlay')
+    if (el) el.style.display = 'none'
+  }
+
+  // ─── HELP MODAL ───
+  function openHelp() {
+    const navEl = document.querySelector('.nav-item.active')
+    const tabId = navEl?.dataset.tab || 'overview'
+    const content = HELP_CONTENT[tabId] || HELP_CONTENT.overview
+    document.getElementById('help-title').textContent = content.title
+    document.getElementById('help-sub').textContent = content.sub
+    document.getElementById('help-body').innerHTML = content.sections.map(s=>`
+      <div class="help-section">
+        <div class="help-section-title">${s.title}</div>
+        <div class="help-section-body">${s.body}</div>
+      </div>`).join('')
+    document.getElementById('help-overlay').classList.add('open')
+  }
+  function closeHelp() {
+    document.getElementById('help-overlay').classList.remove('open')
+  }
+
+  // ─── NAV TABS ───
+  function switchNav(tabId, el) {
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'))
+    el.classList.add('active')
+    document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'))
+    document.getElementById('pane-'+tabId)?.classList.add('active')
+    document.querySelector('.dash-main')?.scrollTo({ top: 0, behavior: 'smooth' })
+    if (tabId === 'goals') renderGoalsPane()
+  }
+
+  function switchNavById(tabId) {
+    const el = document.querySelector(`.nav-item[data-tab="${tabId}"]`)
+    if (el) switchNav(tabId, el)
+  }
+
+  // ─── GOALS TAB ───
+  function saveAnnualGoal() {
+    const uid  = state.user?.id
+    const rev  = parseFloat(document.getElementById('goals-annual-rev')?.value)
+    const prof = parseFloat(document.getElementById('goals-annual-profit')?.value)
+    if (!uid || (!rev && !prof)) return
+    if (rev)  localStorage.setItem(`np_goal_annual_rev_${uid}`, rev)
+    if (prof) localStorage.setItem(`np_goal_annual_profit_${uid}`, prof)
+    renderGoalsPane()
+  }
+
+  function renderGoalsPane() {
+    const uid = state.user?.id
+    if (!uid) return
+    const ym = new Date().toISOString().slice(0,7)
+
+    // Auto-derive from monthly goal if no annual goal set
+    const monthlyGoal = _rd.goal || 0
+    const revRate = _rd.grossRev > 0 && _rd.netProfit > 0 ? _rd.grossRev / _rd.netProfit : 2.5
+    const derivedAnnualRev    = monthlyGoal > 0 ? Math.round(monthlyGoal * revRate * 12) : 0
+    const derivedAnnualProfit = monthlyGoal * 12
+
+    const annualRev   = parseFloat(localStorage.getItem(`np_goal_annual_rev_${uid}`)) || derivedAnnualRev
+    const annualProfit= parseFloat(localStorage.getItem(`np_goal_annual_profit_${uid}`)) || derivedAnnualProfit
+
+    // Restore inputs
+    if (annualRev)   { const el = document.getElementById('goals-annual-rev');   if (el) el.value = annualRev }
+    if (annualProfit){ const el = document.getElementById('goals-annual-profit'); if (el) el.value = annualProfit }
+
+    // Show derived info if based on monthly goal
+    const bdEl2 = document.getElementById('goals-derived-info')
+    if (bdEl2 && monthlyGoal > 0) {
+      const now = new Date()
+      const monthsLeft = 12 - now.getMonth()
+      const requiredMonthlyRev = annualRev > 0 ? Math.round(annualRev / 12) : 0
+      bdEl2.innerHTML = `<div style="background:var(--gold-dim);border:1px solid var(--gold-border);border-radius:.75rem;padding:.85rem 1rem;margin-bottom:1rem;font-size:.8rem;line-height:1.7;color:var(--muted)">
+        <div style="font-weight:600;color:var(--gold-light);margin-bottom:.35rem">📌 מה שנגזר מהיעד שלך (${fmt(monthlyGoal)}/חודש)</div>
+        <div>• יעד רווח שנתי: <strong style="color:var(--green)">${fmt(derivedAnnualProfit)}</strong></div>
+        <div>• מחזור שנתי נדרש: <strong style="color:var(--accent)">${fmt(derivedAnnualRev)}</strong></div>
+        <div>• מחזור חודשי ממוצע נדרש: <strong style="color:var(--text)">${fmt(requiredMonthlyRev)}</strong></div>
+        <div>• נותרו <strong style="color:var(--gold-light)">${monthsLeft} חודשים</strong> בשנה — נדרש עוד ${fmt(annualRev - (_rd.grossRev||0)*now.getMonth())}</div>
+      </div>`
+    }
+
+    // Section A: monthly breakdown table
+    const bdEl = document.getElementById('goals-annual-breakdown')
+    if (bdEl && annualRev) {
+      const MONTH_MULT = [1,1,0.75,1,1,1,1,1,0.65,0.65,1.2,0.85]
+      const MONTH_NAMES = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר']
+      const totalMult = MONTH_MULT.reduce((a,b)=>a+b,0)
+      let rows = MONTH_NAMES.map((m,i)=>{
+        const target = Math.round(annualRev * MONTH_MULT[i] / totalMult)
+        const profTarget = annualProfit ? Math.round(annualProfit * MONTH_MULT[i] / totalMult) : ''
+        return `<tr style="border-bottom:1px solid var(--border)">
+          <td style="padding:.4rem .6rem;font-size:.8rem;color:var(--muted)">${m}</td>
+          <td style="padding:.4rem .6rem;font-size:.82rem;font-weight:600;direction:ltr;text-align:left">₪${target.toLocaleString()}</td>
+          ${profTarget ? `<td style="padding:.4rem .6rem;font-size:.82rem;color:var(--green);direction:ltr;text-align:left">₪${profTarget.toLocaleString()}</td>` : '<td></td>'}
+        </tr>`
+      }).join('')
+      bdEl.innerHTML = `<div style="font-size:.76rem;color:var(--muted);margin-bottom:.5rem">פירוט יעד חודשי (לפי עונתיות)</div>
+        <table style="width:100%;border-collapse:collapse">
+          <thead><tr style="border-bottom:2px solid var(--border)">
+            <th style="text-align:right;padding:.3rem .6rem;font-size:.72rem;color:var(--dim);font-weight:500">חודש</th>
+            <th style="text-align:left;padding:.3rem .6rem;font-size:.72rem;color:var(--dim);font-weight:500">יעד הכנסות</th>
+            <th style="text-align:left;padding:.3rem .6rem;font-size:.72rem;color:var(--dim);font-weight:500">יעד רווח</th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`
+    } else if (bdEl) {
+      bdEl.innerHTML = ''
+    }
+
+    // Section B: monthly tracker
+    const trackerEl = document.getElementById('goals-monthly-tracker')
+    if (trackerEl) {
+      const curRev   = _rd.totalRev  || 0
+      const curProfit= _rd.netProfit || 0
+      const MONTH_MULT = [1,1,0.75,1,1,1,1,1,0.65,0.65,1.2,0.85]
+      const curMonth = new Date().getMonth()
+      const totalMult = MONTH_MULT.reduce((a,b)=>a+b,0)
+      const monthRevTarget  = annualRev    ? Math.round(annualRev    * MONTH_MULT[curMonth] / totalMult) : (_rd.goalProfit || 0)
+      const monthProfTarget = annualProfit ? Math.round(annualProfit * MONTH_MULT[curMonth] / totalMult) : (_rd.goalProfit || 0)
+
+      const revPct   = monthRevTarget   ? Math.min(100, Math.round(curRev   / monthRevTarget   * 100)) : 0
+      const profPct  = monthProfTarget  ? Math.min(100, Math.round(curProfit/ monthProfTarget  * 100)) : 0
+
+      const bar = (pct, color) => `<div style="height:8px;background:rgba(15,31,78,.08);border-radius:99px;margin:.35rem 0 .8rem">
+        <div style="height:100%;width:${pct}%;background:${color};border-radius:99px;transition:width .6s var(--ease)"></div></div>`
+
+      trackerEl.innerHTML = `
+        <div style="margin-bottom:.5rem">
+          <div style="display:flex;justify-content:space-between;font-size:.78rem">
+            <span style="color:var(--muted)">מחזור חודשי</span>
+            <span style="font-weight:600">₪${curRev.toLocaleString()} / ₪${monthRevTarget.toLocaleString()}</span>
+          </div>
+          ${bar(revPct, 'var(--accent)')}
+          <div style="display:flex;justify-content:space-between;font-size:.78rem">
+            <span style="color:var(--muted)">רווח נטו</span>
+            <span style="font-weight:600;color:${curProfit>=0?'var(--green)':'var(--red)'}">₪${curProfit.toLocaleString()} / ₪${monthProfTarget.toLocaleString()}</span>
+          </div>
+          ${bar(profPct, 'var(--green)')}
+        </div>
+        <div style="font-size:.74rem;color:var(--dim)">${revPct >= 100 ? '✅ השגת את יעד ההכנסות החודשי!' : `נותר עוד ${100-revPct}% להשלמת יעד ההכנסות`}</div>`
+    }
+
+    // Section C: history
+    const histEl = document.getElementById('goals-history')
+    if (histEl) {
+      const months = []
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date()
+        d.setMonth(d.getMonth() - i)
+        const key = d.toISOString().slice(0,7)
+        const stored = localStorage.getItem(`np_month_actual_${uid}_${key}`)
+        if (stored) {
+          try { months.push({ ym: key, ...JSON.parse(stored) }) } catch(e) {}
+        }
+      }
+      if (!months.length) {
+        histEl.innerHTML = '<div style="font-size:.8rem;color:var(--dim);text-align:center;padding:1rem 0">אין עדיין נתוני היסטוריה</div>'
+      } else {
+        const rows = months.map(m => {
+          const status = m.actual >= m.target ? '✅' : '⚠️'
+          return `<tr style="border-bottom:1px solid var(--border)">
+            <td style="padding:.4rem .6rem;font-size:.8rem;color:var(--muted)">${m.ym}</td>
+            <td style="padding:.4rem .6rem;font-size:.8rem;direction:ltr">₪${(m.target||0).toLocaleString()}</td>
+            <td style="padding:.4rem .6rem;font-size:.8rem;direction:ltr">₪${(m.actual||0).toLocaleString()}</td>
+            <td style="padding:.4rem .6rem;font-size:.8rem;direction:ltr;color:var(--green)">₪${(m.profit||0).toLocaleString()}</td>
+            <td style="padding:.4rem .6rem;font-size:.82rem">${status}</td>
+          </tr>`
+        }).join('')
+        histEl.innerHTML = `<table style="width:100%;border-collapse:collapse">
+          <thead><tr style="border-bottom:2px solid var(--border)">
+            <th style="text-align:right;padding:.3rem .6rem;font-size:.72rem;color:var(--dim);font-weight:500">חודש</th>
+            <th style="text-align:right;padding:.3rem .6rem;font-size:.72rem;color:var(--dim);font-weight:500">יעד</th>
+            <th style="text-align:right;padding:.3rem .6rem;font-size:.72rem;color:var(--dim);font-weight:500">מחזור</th>
+            <th style="text-align:right;padding:.3rem .6rem;font-size:.72rem;color:var(--dim);font-weight:500">רווח</th>
+            <th style="padding:.3rem .6rem;font-size:.72rem;color:var(--dim);font-weight:500">סטטוס</th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`
+      }
+    }
+  }
+
+  // ─── TASKS ───
+  const MONTHLY_TASKS = [
+    { key:'accountant', text:'שליחת ניירת לרואה חשבון' },
+    { key:'cashflow',   text:'בדיקת תזרים מזומנים חודשי' },
+    { key:'collect',    text:'גביית תשלומים מלקוחות' },
+    { key:'suppliers',  text:'תשלומים לספקים' },
+    { key:'taxes',      text:'הגשת מקדמות מס / מע״מ' },
+    { key:'expenses',   text:'סקירת הוצאות חודשיות' },
+  ]
+  const WEEKLY_TASKS = [
+    { key:'invoices', text:'מעקב אחר חשבוניות פתוחות' },
+    { key:'records',  text:'עדכון רשומות הכנסות / הוצאות' },
+    { key:'balance',  text:'בדיקת יתרת חשבון בנק' },
+    { key:'followup', text:'מעקב אחר לידים ולקוחות פוטנציאליים' },
+  ]
+
+  function getTasksKey(type) {
+    const now = new Date()
+    const ym  = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`
+    const uid = _rd.userId || 'guest'
+    return `tasks_${uid}_${ym}_${type}`
+  }
+
+  function renderTasks() {
+    _currentTasksTab = 'monthly'
+    document.querySelectorAll('.tasks-tab').forEach((t,i)=>t.classList.toggle('active',i===0))
+    renderTasksList()
+    renderTasksCalendar()
+  }
+
+  function renderTasksList() {
+    const tasks = _currentTasksTab === 'monthly' ? MONTHLY_TASKS : WEEKLY_TASKS
+    const saved = JSON.parse(localStorage.getItem(getTasksKey(_currentTasksTab))||'{}')
+    const el = document.getElementById('tasks-list')
+    if (!el) return
+    el.innerHTML = tasks.map(t=>{
+      const done = !!saved[t.key]
+      return `
+        <div class="task-item ${done?'done':''}" onclick="toggleTask('${t.key}')">
+          <div class="task-cb ${done?'checked':''}">
+            ${done?'<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}
+          </div>
+          <span class="task-text">${t.text}</span>
+        </div>`
+    }).join('')
+  }
+
+  function renderTasksCalendar() {
+    const el = document.getElementById('tasks-calendar')
+    if (!el) return
+    const now    = new Date()
+    const month  = now.getMonth()
+    const year   = now.getFullYear()
+    const today  = now.getDate()
+    const days   = new Date(year, month+1, 0).getDate()
+    const firstDay = new Date(year, month, 1).getDay() // 0=Sun
+    const mSaved = JSON.parse(localStorage.getItem(getTasksKey('monthly'))||'{}')
+    const wSaved = JSON.parse(localStorage.getItem(getTasksKey('weekly'))||'{}')
+    const mDone  = MONTHLY_TASKS.filter(t=>mSaved[t.key]).length
+    const wDone  = WEEKLY_TASKS.filter(t=>wSaved[t.key]).length
+    const months = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר']
+
+    // Build mini calendar grid (RTL: Sun=6 in he-IL)
+    const dayNames = ['א','ב','ג','ד','ה','ו','ש']
+    const firstDayRtl = (firstDay + 6) % 7 // Mon=0 for RTL grid
+    let cells = ''
+    dayNames.forEach(d=>{ cells += `<div style="font-size:.6rem;color:var(--dim);text-align:center;padding:.15rem">${d}</div>` })
+    for (let i=0; i<firstDayRtl; i++) cells += '<div></div>'
+    for (let d=1; d<=days; d++) {
+      const isToday = d === today
+      cells += `<div style="font-size:.62rem;text-align:center;padding:.18rem;border-radius:.25rem;${isToday?'background:var(--accent);color:#fff;font-weight:700':'color:var(--muted)'}">${d}</div>`
+    }
+
+    el.innerHTML = `
+      <div style="font-size:.78rem;font-weight:600;margin-bottom:.75rem">${months[month]} ${year}</div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:.15rem;margin-bottom:1rem">${cells}</div>
+      <div style="display:flex;gap:1.5rem;margin-bottom:.75rem">
+        <div>
+          <div style="font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.2rem">חודשי</div>
+          <div style="font-size:1.4rem;font-weight:700;color:${mDone===MONTHLY_TASKS.length?'var(--green)':'var(--text)'}">${mDone}<span style="font-size:.8rem;color:var(--dim)">/${MONTHLY_TASKS.length}</span></div>
+        </div>
+        <div>
+          <div style="font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.2rem">שבועי</div>
+          <div style="font-size:1.4rem;font-weight:700;color:${wDone===WEEKLY_TASKS.length?'var(--green)':'var(--text)'}">${wDone}<span style="font-size:.8rem;color:var(--dim)">/${WEEKLY_TASKS.length}</span></div>
+        </div>
+        <div style="margin-right:auto;text-align:left">
+          <div style="font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.2rem">ימים נותרים</div>
+          <div style="font-size:1.4rem;font-weight:700;color:var(--gold-light)">${days - today}</div>
+        </div>
+      </div>
+      <div style="height:5px;border-radius:99px;background:rgba(15,31,78,.08);margin-bottom:.35rem">
+        <div style="height:100%;width:${Math.round((mDone/MONTHLY_TASKS.length)*100)}%;background:var(--green);border-radius:99px;transition:width .5s var(--ease)"></div>
+      </div>
+      <div style="font-size:.68rem;color:var(--dim)">${Math.round((mDone/MONTHLY_TASKS.length)*100)}% מהמשימות החודשיות הושלמו</div>`
+  }
+
+  function toggleTask(taskKey) {
+    const key   = getTasksKey(_currentTasksTab)
+    const saved = JSON.parse(localStorage.getItem(key)||'{}')
+    saved[taskKey] = !saved[taskKey]
+    localStorage.setItem(key, JSON.stringify(saved))
+    renderTasksList()
+    renderTasksCalendar()
+  }
+
+  function switchTasksTab(tab, el) {
+    _currentTasksTab = tab
+    document.querySelectorAll('.tasks-tab').forEach(t=>t.classList.remove('active'))
+    el.classList.add('active')
+    renderTasksList()
+  }
+
+  // ─── WHATSAPP ───
+  function sendWhatsApp() {
+    const tasks  = _currentTasksTab==='monthly' ? MONTHLY_TASKS : WEEKLY_TASKS
+    const saved  = JSON.parse(localStorage.getItem(getTasksKey(_currentTasksTab))||'{}')
+    const d      = _rd
+    const months = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר']
+    const now    = new Date()
+    const mLabel = `${months[now.getMonth()]} ${now.getFullYear()}`
+    const pending= tasks.filter(t=>!saved[t.key])
+    const done   = tasks.filter(t=> saved[t.key])
+    let msg = `📊 *NETprofit — ${mLabel}*\n\n`
+    if (d.grossRev) {
+      msg += `💰 מחזור: ₪${Math.round(d.grossRev).toLocaleString('he-IL')}\n`
+      msg += `✨ רווח נטו: ₪${Math.round(d.netProfit).toLocaleString('he-IL')}\n`
+      msg += `💵 משכורת: ₪${Math.round(d.salary).toLocaleString('he-IL')}\n\n`
+    }
+    if (pending.length) { msg += `⏳ *ממתין לביצוע:*\n`; pending.forEach(t=>{ msg+=`◻️ ${t.text}\n` }); msg+='\n' }
+    if (done.length)    { msg += `✅ *הושלם:*\n`;         done.forEach(t=>{    msg+=`✓ ${t.text}\n`  }); msg+='\n' }
+    msg += `_נשלח מ-NETprofit_`
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank')
+  }
+
+  // ─── DARK MODE ───
+  function setTheme(mode) {
+    if (mode === 'dark') {
+      document.body.classList.add('dark-mode')
+    } else {
+      document.body.classList.remove('dark-mode')
+    }
+    localStorage.setItem('np_theme', mode)
+    document.getElementById('theme-light-btn')?.classList.toggle('btn--gold', mode === 'light')
+    document.getElementById('theme-dark-btn')?.classList.toggle('btn--gold', mode === 'dark')
+    document.getElementById('theme-light-btn')?.classList.toggle('btn--outline', mode !== 'light')
+    document.getElementById('theme-dark-btn')?.classList.toggle('btn--outline', mode !== 'dark')
+  }
+  function applyStoredTheme() {
+    const t = localStorage.getItem('np_theme') || 'light'
+    setTheme(t)
+  }
+
+  // ─── CUSTOM ALERTS ───
+  function addCustomAlert() {
+    const text = document.getElementById('new-alert-text')?.value.trim()
+    const date = document.getElementById('new-alert-date')?.value
+    if (!text) return
+    const uid = state.user?.id || 'guest'
+    const key = `np_alerts_${uid}`
+    const alerts = JSON.parse(localStorage.getItem(key) || '[]')
+    alerts.push({ text, date: date || '' })
+    localStorage.setItem(key, JSON.stringify(alerts))
+    document.getElementById('new-alert-text').value = ''
+    document.getElementById('new-alert-date').value = ''
+    renderCustomAlerts()
+  }
+
+  function removeCustomAlert(idx) {
+    const uid = state.user?.id || 'guest'
+    const key = `np_alerts_${uid}`
+    const alerts = JSON.parse(localStorage.getItem(key) || '[]')
+    alerts.splice(idx, 1)
+    localStorage.setItem(key, JSON.stringify(alerts))
+    renderCustomAlerts()
+  }
+
+  function renderCustomAlerts() {
+    const el = document.getElementById('custom-alerts-list')
+    if (!el) return
+    const uid = state.user?.id || 'guest'
+    const alerts = JSON.parse(localStorage.getItem(`np_alerts_${uid}`) || '[]')
+    if (!alerts.length) {
+      el.innerHTML = '<div style="font-size:.78rem;color:var(--dim)">אין התראות עדיין — הוסף למטה</div>'
+      return
+    }
+    const today = new Date().toISOString().slice(0,10)
+    el.innerHTML = alerts.map((a, i) => {
+      const isPast = a.date && a.date < today
+      const isToday = a.date === today
+      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:.42rem .5rem;border-radius:.45rem;background:${isToday?'var(--gold-dim)':isPast?'rgba(220,38,38,.05)':'rgba(15,31,78,.04)'};border:1px solid ${isToday?'var(--gold-border)':isPast?'rgba(220,38,38,.2)':'var(--border)'};margin-bottom:.35rem">
+        <div>
+          <span style="font-size:.82rem;color:${isToday?'var(--gold)':isPast?'var(--red)':'var(--text)'};font-weight:${isToday||isPast?600:400}">${escHtml(a.text)}</span>
+          ${a.date?`<span style="font-size:.68rem;color:var(--dim);margin-right:.5rem">${a.date}</span>`:''}
+          ${isToday?'<span style="font-size:.65rem;color:var(--gold);font-weight:600">היום!</span>':''}
+          ${isPast?'<span style="font-size:.65rem;color:var(--red)">עבר</span>':''}
+        </div>
+        <button onclick="removeCustomAlert(${i})" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:.82rem;line-height:1">✕</button>
+      </div>`
+    }).join('')
+  }
+
+  // ─── INIT ───
+  async function init() {
+    applyStoredTheme()
+    setAuthMode('register')
+    const { data: { session } } = await sb.auth.getSession()
+    if (session?.user) {
+      state.user = session.user
+      // Admin bypass on session restore
+      if (session.user.email === 'david@netprofit.co.il') state.isPremium = true
+      await loadAndShowDash()
+    } else {
+      showScreen('screen-landing')
+    }
+  }
+
+  init()
+</script>
+</body>
+</html>
